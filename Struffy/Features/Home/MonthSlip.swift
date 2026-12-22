@@ -137,9 +137,9 @@ struct FirstSteps: View {
                 HStack(spacing: 14) {
                     Image(systemName: step.0)
                         .font(.headline)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.color(for: step.1))
                         .frame(width: 44, height: 44)
-                        .background(Theme.color(for: step.1), in: Circle())
+                        .background(Theme.color(for: step.1).opacity(0.14), in: RoundedRectangle(cornerRadius: 13))
                         .accessibilityHidden(true)
                     Text(step.2).font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
                 }

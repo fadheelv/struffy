@@ -47,7 +47,7 @@ struct ReviewView: View {
             .navigationBarTitleDisplayMode(.inline)
             .scrollDismissesKeyboard(.interactively)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Batal", action: model.cancelReview).tint(.white) }
+                ToolbarItem(placement: .cancellationAction) { Button("Batal", action: model.cancelReview).tint(Theme.palette.onTop) }
             }
             .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {}
             .alert("Transaksi yang sama sudah ada. Tetap simpan?", isPresented: $asksAboutDuplicate) {

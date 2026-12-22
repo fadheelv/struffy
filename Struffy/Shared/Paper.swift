@@ -59,11 +59,11 @@ struct PrinterSlot: View {
 
     var body: some View {
         Capsule()
-            .fill(Theme.slot)
+            .fill(Theme.palette.slot)
             .frame(height: 18)
             .overlay(alignment: .trailing) {
                 Circle()
-                    .fill(isBusy ? Theme.button : Theme.accentLight)
+                    .fill(isBusy ? Theme.highlighterLight : .white.opacity(0.7))
                     .frame(width: 6, height: 6)
                     .phaseAnimator(isBusy && !reduceMotion ? [1, 0.2] : [1]) { light, opacity in
                         light.opacity(opacity)
@@ -75,40 +75,41 @@ struct PrinterSlot: View {
 }
 
 extension Theme {
-    /// Lampu mesin struk saat siap.
-    static let accentLight = Color(red: 0.38, green: 0.80, blue: 0.62)
+    /// Lampu mesin struk selama membaca gambar, sama di kedua mode.
+    static let highlighterLight = Color(red: 1, green: 0.84, blue: 0.35)
 }
 
-/// Tombol kuning selebar layar untuk tindakan utama.
+/// Tombol selebar layar untuk tindakan utama.
 struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
-            .foregroundStyle(Theme.buttonInk)
+            .foregroundStyle(Theme.palette.onButton)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Theme.button, in: Capsule())
+            .background(Theme.palette.button, in: Capsule())
             .opacity(isEnabled ? 1 : 0.5)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }
 
-/// Tombol kedua di atas meja hijau.
+/// Tombol kedua, seputih kertas.
 struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
-            .foregroundStyle(.white)
+            .foregroundStyle(Theme.ink)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Theme.slot, in: Capsule())
+            .background(Theme.paper, in: Capsule())
+            .overlay(Capsule().stroke(Theme.rule))
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }
 
-/// Bar tindakan di bawah layar, warnanya menyatu dengan meja.
+/// Bar tindakan di bawah layar, warnanya menyatu dengan ujung gradasi.
 struct CounterBar<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -118,7 +119,19 @@ struct CounterBar<Content: View>: View {
             .padding(.top, 12)
             .padding(.bottom, 6)
             .frame(maxWidth: .infinity)
-            .background(Theme.counter.ignoresSafeArea())
+            .background(Theme.palette.bottom.ignoresSafeArea())
+    }
+}
+
+/// Latar layar. Warna atasnya rata dulu supaya menyatu dengan bar navigasi, baru bergradasi.
+struct CounterBackground: View {
+    var body: some View {
+        LinearGradient(stops: [
+            .init(color: Theme.palette.top, location: 0.14),
+            .init(color: Theme.palette.middle, location: 0.55),
+            .init(color: Theme.palette.bottom, location: 0.88),
+        ], startPoint: .top, endPoint: .bottom)
+        .ignoresSafeArea()
     }
 }
 
@@ -126,18 +139,19 @@ private struct CounterScreen: ViewModifier {
     @Environment(\.self) private var environment
 
     func body(content: Content) -> some View {
-        // Bar dipaksa gelap supaya teksnya putih. Warnanya dikunci dulu, supaya tidak ikut berubah ke versi gelap.
-        let counter = Color(Theme.counter.resolve(in: environment))
+        // Skema bar dipaksa supaya teksnya kontras dengan `top`. Warnanya dikunci dulu, supaya tidak ikut berubah.
+        let top = Color(Theme.palette.top.resolve(in: environment))
+        let scheme: ColorScheme = Theme.palette.hasLightTop && environment.colorScheme == .light ? .light : .dark
         content
-            .background(counter.ignoresSafeArea())
-            .toolbarBackground(counter, for: .navigationBar)
+            .background(CounterBackground())
+            .toolbarBackground(top, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarColorScheme(scheme, for: .navigationBar)
     }
 }
 
 extension View {
-    /// Layar bergaya meja kasir: latar hijau dengan bar navigasi yang menyatu.
+    /// Layar bergaya meja kasir: latar bergradasi dengan bar navigasi yang menyatu.
     func counterScreen() -> some View {
         modifier(CounterScreen())
     }

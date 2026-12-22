@@ -8,9 +8,9 @@ struct CategoryBadge: View {
     var body: some View {
         Image(systemName: Theme.icon(for: category))
             .font(.system(size: size * 0.42, weight: .bold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Theme.color(for: category))
             .frame(width: size, height: size)
-            .background(Theme.color(for: category), in: Circle())
+            .background(Theme.color(for: category).opacity(0.14), in: RoundedRectangle(cornerRadius: size * 0.3))
             .accessibilityHidden(true)
     }
 }

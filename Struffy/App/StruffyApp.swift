@@ -53,7 +53,7 @@ struct StruffyApp: App {
                         description: Text("Tutup Struffy lalu buka lagi. Catatanmu tidak dihapus."))
                 }
             }
-            .tint(Theme.accent)
+            .tint(Theme.palette.accent)
             .environment(\.locale, Locale(identifier: "id_ID"))
             .environment(\.calendar, .jakarta)
             .environment(\.timeZone, Calendar.jakarta.timeZone)

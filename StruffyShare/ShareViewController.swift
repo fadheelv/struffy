@@ -82,7 +82,7 @@ private struct ShareView: View {
         }
         .padding(.horizontal, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.counter.ignoresSafeArea())
+        .background(CounterBackground())
     }
 }
 

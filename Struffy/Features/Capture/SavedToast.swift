@@ -9,7 +9,7 @@ struct SavedToast: View {
         HStack(spacing: 12) {
             CategoryBadge(category: transaction.category)
             VStack(alignment: .leading, spacing: 2) {
-                Label("Tersimpan", systemImage: "checkmark").font(.caption.bold()).foregroundStyle(Theme.accent)
+                Label("Tersimpan", systemImage: "checkmark").font(.caption.bold()).foregroundStyle(Theme.palette.accent)
                 Text("\(transaction.merchant) \(Rupiah.format(transaction.spent))")
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
@@ -18,7 +18,7 @@ struct SavedToast: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Button("Ubah", action: onEdit)
                 .font(.subheadline.bold())
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.palette.accent)
                 .frame(minWidth: 44, minHeight: 44)
         }
         .padding(.horizontal, 16)

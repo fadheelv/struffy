@@ -37,7 +37,7 @@ struct HomeView: View {
                 // Kertas keluar dari tengah celah, dan masuk lagi ke situ saat digulir.
                 PrinterSlot(isBusy: model.isReading)
                     .padding(.horizontal, 14)
-                    .background(alignment: .top) { Theme.counter.frame(height: 9) }
+                    .background(alignment: .top) { Theme.palette.top.frame(height: 9) }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
             .counterScreen()
@@ -46,7 +46,7 @@ struct HomeView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink(value: Route.summary(.now)) { Label("Rekap", systemImage: "chart.bar.fill") }
-                        .tint(.white)
+                        .tint(Theme.palette.onTop)
                 }
             }
             .navigationDestination(for: Route.self) { route in
@@ -118,6 +118,7 @@ struct HomeView: View {
             // Struk teratas masih tersambung ke gulungan di dalam mesin, jadi kertasnya dipanjangkan ke atas.
             TornPaper(edges: isCurrent ? .bottom : [.top, .bottom])
                 .fill(Theme.paper)
+                .shadow(color: Theme.palette.slot.opacity(0.16), radius: 14, y: 6)
                 .padding(.top, isCurrent ? -600 : 0)
         }
     }
@@ -158,8 +159,8 @@ struct HomeView: View {
             CounterBar {
                 if model.isReading {
                     HStack(spacing: 12) {
-                        ProgressView().tint(.white)
-                        Text("Membaca gambar…").font(.headline).foregroundStyle(.white)
+                        ProgressView().tint(Theme.ink)
+                        Text("Membaca gambar…").font(.headline).foregroundStyle(Theme.ink)
                     }
                     .frame(minHeight: 54)
                 } else {

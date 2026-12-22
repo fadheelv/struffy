@@ -66,7 +66,7 @@ struct DetailView: View {
         Button(role: .destructive) { asksToDelete = true } label: {
             Label("Hapus transaksi", systemImage: "trash")
                 .fontWeight(.medium)
-                .foregroundStyle(Theme.warning)
+                .foregroundStyle(Theme.danger)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
         .confirmationDialog("Hapus transaksi ini?", isPresented: $asksToDelete, titleVisibility: .visible) {

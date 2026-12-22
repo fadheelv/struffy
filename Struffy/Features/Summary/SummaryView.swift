@@ -107,7 +107,7 @@ struct SummaryView: View {
         } label: {
             Image(systemName: icon).font(.headline).frame(width: 44, height: 44)
         }
-        .foregroundStyle(Theme.accent)
+        .foregroundStyle(Theme.palette.accent)
         .accessibilityLabel(label)
     }
 }
