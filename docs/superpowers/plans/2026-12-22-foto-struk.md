@@ -443,7 +443,7 @@ Task ini memindahkan OCR ke dalam paket supaya dua hal bisa dikerjakan sebelum a
   - Di target `ReceiptOCR` (bergantung pada `ReceiptKit` dan Vision): `public protocol TextRecognizing { func lines(in image: CGImage) async throws -> [String] }` dan `public struct VisionTextRecognizer: TextRecognizing`.
   - Executable `receipt-ocr` khusus macOS: `swift run --package-path ReceiptKit receipt-ocr <gambar> [--kind camera|screenshot] [--fixture <nama>]`.
 
-- [ ] **Step 1: Tulis test yang gagal** di `LineAssemblerTests`:
+- [x] **Step 1: Tulis test yang gagal** di `LineAssemblerTests`:
 
 ```swift
 func testSameRowBlocksAreJoinedLeftToRight() {   // Review Focus 6
@@ -463,11 +463,11 @@ func testSeparateRowsStaySeparate() {
 }
 ```
 
-- [ ] **Step 2:** `swift test --package-path ReceiptKit --filter LineAssemblerTests`. Expected: FAIL.
-- [ ] **Step 3: Implementasi `LineAssembler`.** Urutkan kotak menurut titik tengah vertikal. Kotak masuk ke baris yang sudah ada kalau tumpang-tindih vertikalnya dengan salah satu kotak di baris itu minimal setengah tinggi kotak yang lebih pendek. Kalau tidak, kotak membuka baris baru. Tiap baris diurutkan menurut `minX` lalu digabung dengan satu spasi.
-- [ ] **Step 4:** Jalankan test yang sama. Expected: PASS.
-- [ ] **Step 5: `VisionTextRecognizer`.** Memakai `VNRecognizeTextRequest` dengan `.accurate` dan language correction. Bahasa `["id-ID", "en-US"]` yang ada di `supportedRecognitionLanguages()`; kalau `id-ID` tidak tersedia, pakai `en-US` saja. Ambil `topCandidates(1)` tiap observasi, ubah `boundingBox` (asal kiri bawah) menjadi `TextBox` (asal kiri atas, `minY = 1 - maxY`), lalu kembalikan `LineAssembler.lines(from:)`.
-- [ ] **Step 6: `receipt-ocr`.** Seluruh `main.swift` dibungkus `#if os(macOS)`. Alat ini membaca JPG, PNG, atau HEIC lewat ImageIO, dan halaman pertama PDF lewat PDFKit, supaya hasil **Pindai Dokumen** dari app Files di iPhone bisa dipakai. Alat ini mencetak baris OCR dan `ParseOutcome`. Dengan `--fixture <nama>`, alat ini menulis `Tests/ReceiptKitTests/Fixtures/<nama>.txt` dan `<nama>.json` yang diisi dari hasil parse, dengan field yang kosong ditulis `null`. JSON itu wajib dicek dan dikoreksi dengan mata sebelum di-commit, karena isinya tebakan parser.
+- [x] **Step 2:** `swift test --package-path ReceiptKit --filter LineAssemblerTests`. Expected: FAIL.
+- [x] **Step 3: Implementasi `LineAssembler`.** Urutkan kotak menurut titik tengah vertikal. Kotak masuk ke baris yang sudah ada kalau tumpang-tindih vertikalnya dengan salah satu kotak di baris itu minimal setengah tinggi kotak yang lebih pendek. Kalau tidak, kotak membuka baris baru. Tiap baris diurutkan menurut `minX` lalu digabung dengan satu spasi.
+- [x] **Step 4:** Jalankan test yang sama. Expected: PASS.
+- [x] **Step 5: `VisionTextRecognizer`.** Memakai `VNRecognizeTextRequest` dengan `.accurate` dan language correction. Bahasa `["id-ID", "en-US"]` yang ada di `supportedRecognitionLanguages()`; kalau `id-ID` tidak tersedia, pakai `en-US` saja. Ambil `topCandidates(1)` tiap observasi, ubah `boundingBox` (asal kiri bawah) menjadi `TextBox` (asal kiri atas, `minY = 1 - maxY`), lalu kembalikan `LineAssembler.lines(from:)`.
+- [x] **Step 6: `receipt-ocr`.** Seluruh `main.swift` dibungkus `#if os(macOS)`. Alat ini membaca JPG, PNG, atau HEIC lewat ImageIO, dan halaman pertama PDF lewat PDFKit, supaya hasil **Pindai Dokumen** dari app Files di iPhone bisa dipakai. Alat ini mencetak baris OCR dan `ParseOutcome`. Dengan `--fixture <nama>`, alat ini menulis `Tests/ReceiptKitTests/Fixtures/<nama>.txt` dan `<nama>.json` yang diisi dari hasil parse, dengan field yang kosong ditulis `null`. JSON itu wajib dicek dan dikoreksi dengan mata sebelum di-commit, karena isinya tebakan parser.
 - [ ] **Step 7:** Verifikasi manual: jalankan `receipt-ocr` pada satu foto struk dan satu screenshot. Pastikan label dan angka total ada di baris yang sama. Commit `feat(receiptkit): line assembly and receipt-ocr tool`.
 
 ---
