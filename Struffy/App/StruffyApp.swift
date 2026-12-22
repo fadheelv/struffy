@@ -14,14 +14,25 @@ struct StruffyApp: App {
 
     init() {
         do {
-            let container = try SharedStore.container()
+            let container = try Self.makeContainer()
             self.container = container
-            _model = State(initialValue: CaptureModel(coordinator: CaptureCoordinator(
-                context: container.mainContext, recognizer: VisionTextRecognizer())))
+            let model = CaptureModel(coordinator: CaptureCoordinator(
+                context: container.mainContext, recognizer: VisionTextRecognizer()))
+            #if DEBUG
+            if DemoData.isEnabled { DemoData.apply(to: model, in: container) }
+            #endif
+            _model = State(initialValue: model)
         } catch {
             Logger(subsystem: "com.fadhil.struffy", category: "storage").error("\(error)")
             container = nil
         }
+    }
+
+    private static func makeContainer() throws -> ModelContainer {
+        #if DEBUG
+        if DemoData.isEnabled { return try DemoData.container() }
+        #endif
+        return try SharedStore.container()
     }
 
     var body: some Scene {

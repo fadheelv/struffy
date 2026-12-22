@@ -65,17 +65,24 @@ private struct ShareView: View {
     let close: () -> Void
 
     var body: some View {
-        VStack(spacing: 16) {
-            if !status.isDone { ProgressView() }
-            Text(status.message)
-                .font(.headline)
-                .multilineTextAlignment(.center)
-            if status.isDone { Button("Tutup", action: close).buttonStyle(.bordered) }
+        VStack(spacing: 0) {
+            PrinterSlot(isBusy: !status.isDone).zIndex(1)
+            VStack(spacing: 18) {
+                Text(status.message)
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                if status.isDone { Button("Tutup", action: close).buttonStyle(PrimaryButtonStyle()) }
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 36)
+            .frame(maxWidth: .infinity)
+            .paper(torn: .bottom)
+            .padding(.horizontal, 12)
+            .padding(.top, -9)
         }
-        .padding(32)
+        .padding(.horizontal, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground))
-        .tint(Theme.accent)
+        .background(Theme.counter.ignoresSafeArea())
     }
 }
 

@@ -13,7 +13,19 @@ struct ReceiptPhoto: View {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFit()
-                        .frame(maxWidth: .infinity, maxHeight: 260)
+                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                        .overlay(alignment: .topTrailing) {
+                            Image(systemName: "arrow.up.left.and.arrow.down.right")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(.white)
+                                .frame(width: 32, height: 32)
+                                .background(Theme.slot, in: Circle())
+                                // Setengah di luar foto, supaya tidak menutupi angka di struknya.
+                                .offset(x: 12, y: -12)
+                        }
+                        .frame(maxHeight: 220)
+                        .shadow(color: .black.opacity(0.25), radius: 10, y: 5)
+                        .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Foto struk")
@@ -21,7 +33,7 @@ struct ReceiptPhoto: View {
                 .fullScreenCover(isPresented: $isZoomed) { ZoomedPhoto(image: image) }
             } else {
                 Label("Foto tidak ditemukan", systemImage: "photo")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 80)
             }
         }

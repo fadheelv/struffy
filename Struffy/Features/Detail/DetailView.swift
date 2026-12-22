@@ -22,35 +22,59 @@ struct DetailView: View {
     }
 
     private var form: some View {
-        Form {
-            if let photo = transaction.photoFilename {
-                Section { ReceiptPhoto(filename: photo) }
-            }
-            ReceiptForm(draft: $draft)
-            #if DEBUG
-            if !transaction.ocrLines.isEmpty {
-                Section { OCRExportButton(lines: transaction.ocrLines, name: transaction.id.uuidString) }
-            }
-            #endif
-            Section {
-                Button("Hapus", role: .destructive) { asksToDelete = true }
-                    .confirmationDialog("Hapus transaksi ini?", isPresented: $asksToDelete, titleVisibility: .visible) {
-                        Button("Hapus", role: .destructive, action: delete)
-                        Button("Batal", role: .cancel) {}
-                    } message: {
-                        Text("Fotonya ikut terhapus dan tidak bisa dikembalikan.")
+        ScrollView {
+            VStack(spacing: 20) {
+                if let photo = transaction.photoFilename {
+                    ReceiptPhoto(filename: photo).rotationEffect(.degrees(1.5))
+                }
+                VStack(alignment: .leading, spacing: 16) {
+                    ReceiptForm(draft: $draft)
+                    DashedRule()
+                    #if DEBUG
+                    if !transaction.ocrLines.isEmpty {
+                        OCRExportButton(lines: transaction.ocrLines, name: transaction.id.uuidString)
                     }
+                    #endif
+                    deleteButton
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 28)
+                .padding(.bottom, 20)
+                .paper()
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+        }
+        .scrollIndicators(.hidden)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if hasChanges {
+                CounterBar { Button("Simpan", action: save).buttonStyle(PrimaryButtonStyle()) }
+                    .transition(.move(edge: .bottom))
             }
         }
+        .animation(.snappy, value: hasChanges)
+        .counterScreen()
         .navigationTitle("Detail")
         .navigationBarTitleDisplayMode(.inline)
         .scrollDismissesKeyboard(.interactively)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Simpan", action: save).disabled(draft == ReceiptDraft(transaction: transaction))
-            }
-        }
         .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {}
+    }
+
+    private var hasChanges: Bool { draft != ReceiptDraft(transaction: transaction) }
+
+    private var deleteButton: some View {
+        Button(role: .destructive) { asksToDelete = true } label: {
+            Label("Hapus transaksi", systemImage: "trash")
+                .fontWeight(.medium)
+                .foregroundStyle(Theme.warning)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .confirmationDialog("Hapus transaksi ini?", isPresented: $asksToDelete, titleVisibility: .visible) {
+            Button("Hapus", role: .destructive, action: delete)
+            Button("Batal", role: .cancel) {}
+        } message: {
+            Text("Fotonya ikut terhapus dan tidak bisa dikembalikan.")
+        }
     }
 
     private func save() {

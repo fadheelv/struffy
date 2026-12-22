@@ -28,6 +28,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_NSCameraUsageDescription: "Kamera dipakai untuk memfoto struk."
         # Hanya enkripsi bawaan iOS, jadi pertanyaan export compliance tidak muncul di setiap upload.
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
@@ -42,6 +43,7 @@ targets:
       - Struffy/Formatting
       - Struffy/Shared/ImageLoader.swift
       - Struffy/Shared/Theme.swift
+      - Struffy/Shared/Paper.swift
       - Struffy/Features/Capture/CaptureCoordinator.swift
       - Struffy/Features/Capture/ReceiptDraft.swift
       - Struffy/Features/Capture/ShareFlow.swift

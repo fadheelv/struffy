@@ -117,6 +117,12 @@ final class CaptureModel {
         try coordinator.delete(transaction)
     }
 
+    #if DEBUG
+    /// Hanya untuk `DemoData`.
+    func showDemo(_ pending: Pending) { review = pending }
+    func showDemo(_ transaction: Transaction) { toast = transaction }
+    #endif
+
     private func fail(_ text: String, _ error: Error) {
         Logger(subsystem: "com.fadhil.struffy", category: "capture").error("\(error)")
         message = text

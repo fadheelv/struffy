@@ -8,42 +8,60 @@ struct HomeView: View {
     @Query(sort: [SortDescriptor(\Transaction.date, order: .reverse), SortDescriptor(\Transaction.createdAt, order: .reverse)])
     private var transactions: [Transaction]
 
-    private enum Route: Hashable { case detail(Transaction), summary }
+    private enum Route: Hashable { case detail(Transaction), summary(Date) }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var path: [Route] = []
     @State private var isScanning = false
     @State private var scannedImage: CGImage?
     @State private var pickedItem: PhotosPickerItem?
+    /// Panjang kertas yang belum keluar dari celah mesin.
+    @State private var unprinted: CGFloat = 420
+    @State private var hasPrinted = false
+    @State private var printedLines = 0
 
     var body: some View {
         NavigationStack(path: $path) {
-            List {
-                Section { monthCard }
-                ForEach(days, id: \.date) { day in
-                    Section(day.date.dayTitle) {
-                        ForEach(day.transactions) { transaction in
-                            NavigationLink(value: Route.detail(transaction)) { TransactionRow(transaction: transaction) }
-                        }
+            ScrollView {
+                VStack(spacing: 28) {
+                    ForEach(MonthReport.history(transactions)) { report in
+                        slip(report, isCurrent: Calendar.jakarta.isDate(report.month, equalTo: .now, toGranularity: .month))
                     }
                 }
+                .padding(.horizontal, 26)
+                .padding(.bottom, 28)
+                .offset(y: -unprinted)
             }
-            .overlay {
-                if transactions.isEmpty {
-                    Text("Belum ada catatan. Foto struk pertamamu.")
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 40)
+            .scrollIndicators(.hidden)
+            .safeAreaInset(edge: .top, spacing: -9) {
+                // Kertas keluar dari tengah celah, dan masuk lagi ke situ saat digulir.
+                PrinterSlot(isBusy: model.isReading)
+                    .padding(.horizontal, 14)
+                    .background(alignment: .top) { Theme.counter.frame(height: 9) }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+            .counterScreen()
+            .navigationTitle("Struffy")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(value: Route.summary(.now)) { Label("Rekap", systemImage: "chart.bar.fill") }
+                        .tint(.white)
                 }
             }
-            .navigationTitle("Struffy")
-            .safeAreaInset(edge: .bottom) { bottomBar }
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .detail(let transaction): DetailView(transaction: transaction, model: model)
-                case .summary: SummaryView()
+                case .summary(let month): SummaryView(month: month)
                 }
             }
         }
+        .task {
+            guard !hasPrinted else { return }
+            hasPrinted = true
+            await feedPaper(420, lines: 14)
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: printedLines)
         // Hasil scan diproses setelah pemindai tertutup, supaya layar Cek hasil bisa langsung tampil.
         .fullScreenCover(isPresented: $isScanning, onDismiss: readScannedImage) {
             DocumentScannerView { image in
@@ -71,69 +89,106 @@ struct HomeView: View {
         ) {}
         .task(id: model.toast?.id) {
             guard model.toast != nil else { return }
+            await feedPaper(84, lines: 6, haptics: true)
             try? await Task.sleep(for: .seconds(4))
             if !Task.isCancelled { withAnimation { model.toast = nil } }
         }
     }
 
-    private var monthCard: some View {
-        let month = Calendar.jakarta.dateComponents([.year, .month], from: .now)
-        let total = monthlySummary(transactions, month: month).reduce(0) { $0 + $1.amount }
-        return NavigationLink(value: Route.summary) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Pengeluaran \(Date.now.monthTitle)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Text(Rupiah.format(total))
-                    .font(.system(.largeTitle, design: .rounded).bold())
-                    .monospacedDigit()
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                Text("Lihat rekap").font(.subheadline).foregroundStyle(Theme.accent)
+    private func slip(_ report: MonthReport, isCurrent: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if report.transactions.isEmpty {
+                MonthHeader(report: report, isCurrent: isCurrent)
+                if transactions.isEmpty { FirstSteps() }
+            } else {
+                NavigationLink(value: Route.summary(report.month)) { MonthHeader(report: report, isCurrent: isCurrent) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Lihat rekap")
+                ForEach(report.days, id: \.date) { day in
+                    DaySection(date: day.date, transactions: day.transactions) { Route.detail($0) }
+                }
             }
-            .padding(.vertical, 6)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 26)
+        .padding(.bottom, 22)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(Theme.ink)
+        .background {
+            // Struk teratas masih tersambung ke gulungan di dalam mesin, jadi kertasnya dipanjangkan ke atas.
+            TornPaper(edges: isCurrent ? .bottom : [.top, .bottom])
+                .fill(Theme.paper)
+                .padding(.top, isCurrent ? -600 : 0)
         }
     }
 
+    /// Mengeluarkan kertas baris demi baris, tersendat seperti printer kasir.
+    private func feedPaper(_ length: CGFloat, lines: Int, haptics: Bool = false) async {
+        guard !reduceMotion else {
+            unprinted = 0
+            return
+        }
+        unprinted = length
+        for line in 1...lines {
+            try? await Task.sleep(for: .milliseconds(55))
+            if Task.isCancelled { break }
+            withAnimation(.linear(duration: 0.04)) { unprinted = length * (1 - CGFloat(line) / CGFloat(lines)) }
+            if haptics { printedLines += 1 }
+        }
+        unprinted = 0
+    }
+
+    private var showsCamera: Bool {
+        #if DEBUG
+        if DemoData.isEnabled { return true }
+        #endif
+        return DocumentScannerView.isSupported
+    }
+
     private var bottomBar: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 0) {
             if let toast = model.toast, path.isEmpty {
                 SavedToast(transaction: toast) {
                     model.toast = nil
                     path = [.detail(toast)]
                 }
+                .padding(.bottom, 12)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            VStack(spacing: 10) {
+            CounterBar {
                 if model.isReading {
-                    ProgressView("Membaca gambar…").frame(minHeight: 50)
+                    HStack(spacing: 12) {
+                        ProgressView().tint(.white)
+                        Text("Membaca gambar…").font(.headline).foregroundStyle(.white)
+                    }
+                    .frame(minHeight: 54)
                 } else {
-                    if DocumentScannerView.isSupported {
-                        Button { isScanning = true } label: {
-                            Label("Foto struk", systemImage: "camera").frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(Theme.button)
-                    }
-                    PhotosPicker(selection: $pickedItem, matching: .images) {
-                        Label("Pilih screenshot", systemImage: "photo").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
+                    captureButtons
                 }
             }
-            .controlSize(.large)
-            .padding(.horizontal)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity)
-            .background(.bar)
         }
-        .animation(.default, value: model.toast?.id)
+        .animation(.snappy, value: model.toast?.id)
     }
 
-    private var days: [(date: Date, transactions: [Transaction])] {
-        Dictionary(grouping: transactions, by: \.date)
-            .map { (date: $0.key, transactions: $0.value) }
-            .sorted { $0.date > $1.date }
+    @ViewBuilder private var captureButtons: some View {
+        if showsCamera {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { scanButton; screenshotPicker("Screenshot").buttonStyle(SecondaryButtonStyle()) }
+                VStack(spacing: 10) { scanButton; screenshotPicker("Screenshot").buttonStyle(SecondaryButtonStyle()) }
+            }
+        } else {
+            screenshotPicker("Pilih screenshot").buttonStyle(PrimaryButtonStyle())
+        }
+    }
+
+    private var scanButton: some View {
+        Button { isScanning = true } label: { Label("Foto struk", systemImage: "camera.fill").lineLimit(1) }
+            .buttonStyle(PrimaryButtonStyle())
+    }
+
+    private func screenshotPicker(_ title: String) -> some View {
+        PhotosPicker(selection: $pickedItem, matching: .images) { Label(title, systemImage: "photo.fill").lineLimit(1) }
+            .accessibilityLabel("Pilih screenshot")
     }
 
     private func readScannedImage() {
@@ -150,25 +205,5 @@ struct HomeView: View {
             return
         }
         await model.capture(image, kind: .screenshot)
-    }
-}
-
-private struct TransactionRow: View {
-    let transaction: Transaction
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: Theme.icon(for: transaction.category))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 28)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(transaction.merchant).lineLimit(1)
-                Text(transaction.category).font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer()
-            Text(Rupiah.format(transaction.spent)).monospacedDigit()
-        }
-        .accessibilityElement(children: .combine)
     }
 }
