@@ -7,6 +7,7 @@ public enum ReceiptParser {
     ) -> ParseOutcome {
         switch kind {
         case .camera:
+            if PaperReceiptRules.isWalletTopUp(lines) { return .rejected(.incomingMoney) }
             let result = PaperReceiptRules.fields(from: lines)
             return outcome(result.fields, reviewReasons(result.fields, result.totalCandidates, today: today, calendar: calendar))
 

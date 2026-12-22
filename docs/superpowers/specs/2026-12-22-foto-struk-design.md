@@ -49,6 +49,7 @@ Hasil dianggap yakin hanya kalau total dan tanggal sama-sama lolos aturan beriku
 - **Toko:** baris teks teratas yang bukan tanggal dan bukan baris total. Kalau kosong, diisi "Tanpa nama".
 - **Kategori:** ditentukan dari kata kunci nama toko, selain itu "Lainnya". Koreksi pengguna diingat untuk toko yang sama.
 - **Duplikat:** kalau toko, tanggal, dan total sama dengan transaksi yang sudah ada, muncul peringatan sebelum disimpan.
+- **Top-up:** struk isi saldo dompet digital (misalnya "TOPUP DANA" dari Alfamart) ditolak seperti screenshot top-up. Top-up pulsa tetap dicatat.
 - **Gagal baca:** kolom dibiarkan kosong. Transaksi tidak bisa disimpan tanpa total.
 
 Screenshot bukti bayar punya aturan sendiri karena tata letaknya tetap per aplikasi:

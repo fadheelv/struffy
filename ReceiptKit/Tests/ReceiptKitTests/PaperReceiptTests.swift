@@ -117,4 +117,16 @@ final class PaperReceiptTests: XCTestCase {
         guard case .confident(let f) = parse("Bon CA80-135\nTEH BOTOL 1 5,000 5,00\nTOTAL 5.000\n22/12/2026") else { return XCTFail() }
         XCTAssertEqual(f.merchant, "Tanpa nama")
     }
+    func testTopUpSlipIsRejected() {
+        XCTAssertEqual(parse("PT.SUMBER ALFARIA TRIJAYA\n.: TOPUP DANA (BI SNAP) :.\n22/12/2026\nTOTAL PEMBAYARAN : Rp.500.000.-"), .rejected(.incomingMoney))
+        XCTAssertEqual(parse("INDOMARET\nTOP UP GOPAY\n22/12/2026\nTOTAL 100.000"), .rejected(.incomingMoney))
+    }
+    func testPurchasesMentioningTopUpAreKept() {
+        for text in ["TOKO A\n22/12/2026\nTOPUP PULSA 50.000\nTOTAL 52.000",             // pulsa itu pengeluaran
+                     "TOKO A\n22/12/2026\nROTI 2.000\nTOPUP GOPAY 50.000\nTOTAL 52.000",  // bercampur dengan belanjaan
+                     "TOKO A\n22/12/2026\nTOTAL 52.000\nTOP UP GOPAY GRATIS ADMIN"] {     // iklan di kaki struk
+            guard case .confident(let f) = parse(text) else { XCTFail(text); continue }
+            XCTAssertEqual(f.total, 52000)
+        }
+    }
 }

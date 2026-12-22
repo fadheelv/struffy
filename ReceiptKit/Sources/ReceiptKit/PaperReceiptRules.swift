@@ -26,6 +26,16 @@ enum PaperReceiptRules {
         return (fields, candidates)
     }
 
+    /// Struk isi saldo dompet digital: uangnya pindah tempat, bukan keluar.
+    /// Hanya judul di atas total yang dihitung. Baris barang (berisi nominal) dan iklan di kaki struk
+    /// tidak, supaya belanjaan tidak ikut ditolak. Top-up pulsa tetap pengeluaran.
+    static func isWalletTopUp(_ lines: [String]) -> Bool {
+        lines.prefix { !$0.matches(totalLabel) }.contains {
+            $0.matches(#"\b(top[\s-]?up|isi saldo)\b.*\b(dana|gopay|ovo|shopeepay|linkaja|e-?money|flazz|brizzi|tapcash)\b"#)
+                && !$0.matches(#"\d[.,]\s?\d{3}(?!\d)"#)
+        }
+    }
+
     static func date(in lines: [String]) -> DateComponents? {
         lines.lazy.compactMap(ReceiptDateParser.parse).first
     }
