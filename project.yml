@@ -13,6 +13,11 @@ targets:
     sources: [Struffy]
     dependencies:
       - package: ReceiptKit
+        products: [ReceiptKit, ReceiptOCR]
+    entitlements:
+      path: Struffy/Struffy.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.fadhil.struffy]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.fadhil.struffy

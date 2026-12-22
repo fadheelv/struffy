@@ -1,0 +1,67 @@
+import CoreGraphics
+import ReceiptKit
+import SwiftData
+import XCTest
+@testable import Struffy
+
+@MainActor
+final class SummaryTests: XCTestCase {
+    private func transaction(_ category: String, _ total: Int, adminFee: Int? = nil, month: Int = 12, day: Int = 10) -> Transaction {
+        Transaction(
+            merchant: "Toko", date: Calendar.jakarta.date(from: DateComponents(year: 2026, month: month, day: day))!,
+            total: total, adminFee: adminFee, category: category, source: "paperReceipt")
+    }
+
+    func testRupiahFormat() {
+        XCTAssertEqual(Rupiah.format(54500), "Rp54.500")
+        XCTAssertEqual(Rupiah.format(1_254_000), "Rp1.254.000")
+        XCTAssertEqual(Rupiah.format(0), "Rp0")
+    }
+
+    func testMonthlySummary() {
+        let transactions = [
+            transaction("Makan & Minum", 20000), transaction("Makan & Minum", 25000, adminFee: 1000),
+            transaction("Transportasi", 50000), transaction("Tagihan", 99000, month: 11, day: 30),
+        ]
+        let summary = monthlySummary(transactions, month: DateComponents(year: 2026, month: 12))
+        XCTAssertEqual(summary.map(\.category), ["Transportasi", "Makan & Minum"])
+        XCTAssertEqual(summary.map(\.amount), [50000, 46000])
+    }
+
+    func testMonthBoundaryUsesJakartaTime() {
+        // 1 Desember 00.00 di Jakarta masih 30 November di UTC.
+        let summary = monthlySummary([transaction("Tagihan", 5000, day: 1)], month: DateComponents(year: 2026, month: 12))
+        XCTAssertEqual(summary.map(\.amount), [5000])
+    }
+
+    func testContainerStoresTransactions() throws {
+        // Context tidak menahan container-nya, jadi container harus disimpan selama test.
+        let container = try SharedStore.container(inMemory: true)
+        let context = container.mainContext
+        let saved = transaction("Tagihan", 5000, adminFee: 500)
+        saved.ocrLines = ["TOKO", "TOTAL 5.000"]
+        context.insert(saved)
+        try context.save()
+        let fetched = try XCTUnwrap(context.fetch(FetchDescriptor<Transaction>()).first)
+        XCTAssertEqual(fetched.spent, 5500)
+        XCTAssertEqual(fetched.ocrLines, ["TOKO", "TOTAL 5.000"])
+        withExtendedLifetime(container) {}
+    }
+
+    func testPhotoIsSavedAsJPEGAndDeleted() throws {
+        let canvas = try XCTUnwrap(CGContext(
+            data: nil, width: 20, height: 10, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        let filename = try PhotoStore.save(try XCTUnwrap(canvas.makeImage()))
+        let data = try Data(contentsOf: PhotoStore.url(for: filename))
+        XCTAssertEqual(Array(data.prefix(3)), [0xFF, 0xD8, 0xFF])
+        PhotoStore.delete(filename)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: PhotoStore.url(for: filename).path))
+    }
+
+    func testFallsBackToAppFolderWithoutAppGroup() {
+        let group = URL(fileURLWithPath: "/grup")
+        XCTAssertEqual(SharedStore.directory(groupURL: group), group)
+        XCTAssertEqual(SharedStore.directory(groupURL: nil), URL.applicationSupportDirectory)
+    }
+}

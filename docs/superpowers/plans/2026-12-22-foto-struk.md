@@ -515,17 +515,17 @@ enum Rupiah { static func format(_ value: Int) -> String }   // "Rp54.500"
 func monthlySummary(_ txs: [Transaction], month: DateComponents, calendar: Calendar = .jakarta) -> [(category: String, amount: Int)]
 ```
 
-- [ ] **Step 1: Tulis test yang gagal** di `SummaryTests`:
+- [x] **Step 1: Tulis test yang gagal** di `SummaryTests`:
   - `Rupiah.format(54500) == "Rp54.500"`.
   - `monthlySummary` atas 3 transaksi Desember (2 Makan & Minum 20.000 + 25.000 dengan adminFee 1.000, 1 Transportasi 50.000) dan 1 transaksi November mengembalikan `[("Transportasi", 50000), ("Makan & Minum", 46000)]`, urut nominal menurun.
-- [ ] **Step 2:** `xcodegen generate && xcodebuild test -scheme Struffy -destination …`. Expected: FAIL.
-- [ ] **Step 3:** Implementasikan sesuai Interfaces.
+- [x] **Step 2:** `xcodegen generate && xcodebuild test -scheme Struffy -destination …`. Expected: FAIL.
+- [x] **Step 3:** Implementasikan sesuai Interfaces.
   - OCR memakai `VisionTextRecognizer` dari `ReceiptOCR` (Task 7), tidak ditulis ulang di aplikasi.
   - `PhotoStore` menyimpan JPEG 0.7 di container App Group, folder `Receipts/`.
   - `SharedStore.container` memakai URL store di App Group. Mode `inMemory` dipakai untuk test.
   - App Group dipasang di sini, bukan di Task 13, karena `PhotoStore` dan `SharedStore` sudah memakainya. Kalau `containerURL(forSecurityApplicationGroupIdentifier:)` mengembalikan `nil` (misalnya entitlement belum aktif di akun pengembang yang dipakai), keduanya memakai folder Application Support milik aplikasi dan mencatat peringatan, supaya aplikasi tetap jalan. Share Extension di Task 13 tetap butuh App Group yang aktif.
-- [ ] **Step 4:** Jalankan test. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(app): models, OCR, storage`.
+- [x] **Step 4:** Jalankan test. Expected: PASS.
+- [x] **Step 5:** Commit `feat(app): models, OCR, storage`.
 
 ---
 
