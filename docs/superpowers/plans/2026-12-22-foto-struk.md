@@ -139,14 +139,14 @@ public struct TextBox: Equatable {
 
 Struct `public` di Swift tidak mendapat initializer memberwise yang `public`, jadi `init` di atas wajib ditulis. Tanpanya aplikasi tidak bisa membuat `ReceiptFields` dari layar Cek hasil.
 
-- [ ] **Step 1:** `git init`. Buat `Package.swift` (swift-tools-version 5.10, platform iOS 17 dan macOS 14, library `ReceiptKit`, test target `ReceiptKitTests` dengan resource `.copy("Fixtures")`). Tambahkan `.gitignore` untuk Xcode (`*.xcodeproj`, `DerivedData`, `.build`).
-- [ ] **Step 2:** Tulis `SmokeTests.testCalendarIsJakarta`: `XCTAssertEqual(Calendar.jakarta.timeZone.identifier, "Asia/Jakarta")`. Test di `ReceiptKitTests` memakai `@testable import ReceiptKit` karena beberapa aturan bersifat internal.
-- [ ] **Step 3:** Jalankan `swift test --package-path ReceiptKit`. Expected: FAIL (`jakarta` belum ada).
-- [ ] **Step 4:** Isi `Types.swift` sesuai blok Interfaces di atas.
-- [ ] **Step 5:** Jalankan `swift test --package-path ReceiptKit`. Expected: PASS.
-- [ ] **Step 6:** Buat `project.yml`. Target `Struffy` (iOS 17, SwiftUI, dependensi lokal `ReceiptKit`, `INFOPLIST_KEY_NSCameraUsageDescription = "Kamera dipakai untuk memfoto struk."`) dan `StruffyTests` (unit test, host `Struffy`). `StruffyApp.swift` cukup menampilkan `Text("Struffy")`. `StruffyTests/SmokeTests` memastikan `import ReceiptKit` bisa dipakai.
-- [ ] **Step 7:** Jalankan `brew install xcodegen` (kalau belum ada), `xcodegen generate`, lalu `xcodebuild test -scheme Struffy -destination "platform=iOS Simulator,name=<iPhone yang ada di xcrun simctl list devices available>"`. Expected: `** TEST SUCCEEDED **`.
-- [ ] **Step 8:** Commit `chore: scaffold ReceiptKit and Struffy app`.
+- [x] **Step 1:** `git init`. Buat `Package.swift` (swift-tools-version 5.10, platform iOS 17 dan macOS 14, library `ReceiptKit`, test target `ReceiptKitTests` dengan resource `.copy("Fixtures")`). Tambahkan `.gitignore` untuk Xcode (`*.xcodeproj`, `DerivedData`, `.build`).
+- [x] **Step 2:** Tulis `SmokeTests.testCalendarIsJakarta`: `XCTAssertEqual(Calendar.jakarta.timeZone.identifier, "Asia/Jakarta")`. Test di `ReceiptKitTests` memakai `@testable import ReceiptKit` karena beberapa aturan bersifat internal.
+- [x] **Step 3:** Jalankan `swift test --package-path ReceiptKit`. Expected: FAIL (`jakarta` belum ada).
+- [x] **Step 4:** Isi `Types.swift` sesuai blok Interfaces di atas.
+- [x] **Step 5:** Jalankan `swift test --package-path ReceiptKit`. Expected: PASS.
+- [x] **Step 6:** Buat `project.yml`. Target `Struffy` (iOS 17, SwiftUI, dependensi lokal `ReceiptKit`, `INFOPLIST_KEY_NSCameraUsageDescription = "Kamera dipakai untuk memfoto struk."`) dan `StruffyTests` (unit test, host `Struffy`). `StruffyApp.swift` cukup menampilkan `Text("Struffy")`. `StruffyTests/SmokeTests` memastikan `import ReceiptKit` bisa dipakai.
+- [x] **Step 7:** Jalankan `brew install xcodegen` (kalau belum ada), `xcodegen generate`, lalu `xcodebuild test -scheme Struffy -destination "platform=iOS Simulator,name=<iPhone yang ada di xcrun simctl list devices available>"`. Expected: `** TEST SUCCEEDED **`.
+- [x] **Step 8:** Commit `chore: scaffold ReceiptKit and Struffy app`.
 
 ---
 
