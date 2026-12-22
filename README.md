@@ -57,6 +57,7 @@ Aplikasinya dibayangkan sebagai mesin struk di meja kasir, karena struk adalah b
 - **Satu bulan, satu struk.** Beranda mencetak pengeluaran di kertas yang keluar dari celah mesin. Bulan lama jadi sobekan sendiri di bawahnya.
 - **Kode batang belanja.** Setiap batang adalah satu transaksi: lebarnya nominal, warnanya kategori. Bentuknya berbeda setiap bulan, dan tetap data yang benar, bukan hiasan.
 - **Kertas kuning dan stabilo untuk hasil ragu.** Seperti salinan nota, hasil yang belum tercatat tampil di kertas kuning, dan hanya isian yang ragu yang distabilo. Kertasnya jadi putih setelah disimpan.
+- **Biru di atas, kertas putih di tengah.** Latar biru bergradasi ke hampir putih, supaya struk dan tombol jadi yang paling jelas. Kuning hanya dipakai untuk hal yang perlu dicek, jadi artinya tidak pernah rancu. Semua warna ada di satu `Palette` di `Theme.swift`; build Debug bisa membandingkan pilihan lain dengan `-warna senja` atau `-warna koral`.
 - **Tanpa aset atau font tambahan.** Gerigi kertas, kode batang, dan celah mesin digambar dengan `Shape` dan `Canvas`. Angka besarnya SF Pro versi rapat.
 - **Aksesibel.** Warna kategori dicek untuk buta warna di mode terang dan gelap dan selalu ditemani ikon atau nama. Teks mengikuti Dynamic Type, dan animasi cetak dilewati kalau Reduce Motion aktif.
 
