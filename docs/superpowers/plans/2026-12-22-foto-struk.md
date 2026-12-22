@@ -202,7 +202,7 @@ func testAmountOnly() {
   - `public enum ReceiptDateParser { public static func parse(_ text: String) -> DateComponents? }` mengembalikan year, month, day dari tanggal pertama dalam teks. Tanggal yang tidak valid (misalnya 31/02) mengembalikan `nil`.
   - `public static func isFuture(_ c: DateComponents, today: Date, calendar: Calendar = .jakarta) -> Bool`
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 ```swift
 func testNumericFormats() {
@@ -224,10 +224,10 @@ func testFuture() {
 }
 ```
 
-- [ ] **Step 2:** `swift test --package-path ReceiptKit --filter ReceiptDateParserTests`. Expected: FAIL.
-- [ ] **Step 3: Implementasi.** Urutannya hari-bulan-tahun, dengan pemisah `/`, `-`, atau `.`. Tahun dua digit dibaca 20yy. Nama bulan dalam bahasa Indonesia dan Inggris, lengkap maupun 3 huruf (jan, feb, mar, apr, mei/may, jun, jul, agu/agt/aug, sep, okt/oct, nov, des/dec), tidak peka huruf besar. Validasi dengan `Calendar.jakarta.date(from:)` dan cek round-trip hari.
-- [ ] **Step 4:** Jalankan test yang sama. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(receiptkit): parse receipt dates`.
+- [x] **Step 2:** `swift test --package-path ReceiptKit --filter ReceiptDateParserTests`. Expected: FAIL.
+- [x] **Step 3: Implementasi.** Urutannya hari-bulan-tahun, dengan pemisah `/`, `-`, atau `.`. Tahun dua digit dibaca 20yy. Nama bulan dalam bahasa Indonesia dan Inggris, lengkap maupun 3 huruf (jan, feb, mar, apr, mei/may, jun, jul, agu/agt/aug, sep, okt/oct, nov, des/dec), tidak peka huruf besar. Validasi dengan `Calendar.jakarta.date(from:)` dan cek round-trip hari.
+- [x] **Step 4:** Jalankan test yang sama. Expected: PASS.
+- [x] **Step 5:** Commit `feat(receiptkit): parse receipt dates`.
 
 ---
 
