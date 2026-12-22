@@ -1,0 +1,22 @@
+C15
+SOLARIA
+Date: 29 December 2025 15:42:10
+Receipt No.:238RC1234567/04519
+Cashier:Siti Aminah
+No Customer: 1 DINE IN
+Nasi Goreng Bebek 1 46,364
+Cabe Ijo
+Nasi Goreng Sapi Cabe 2 92,728
+Ijo
+Teh Tarik 2 43,638
+Thai Tea 1 21,819
+Chicken Cordon Bleu + 1 51,819
+French Fries Dan Salad
+ITEMS: 7 256,368
+Pb1 10% 25,637
+Before Rounding 282,005
+Rounding -5
+Total 282,000
+Mandiri QRIS 282,000
+Signature
+Terima Kasih

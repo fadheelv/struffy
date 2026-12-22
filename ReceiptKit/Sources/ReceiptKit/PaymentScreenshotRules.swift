@@ -31,8 +31,9 @@ enum PaymentScreenshotRules {
             PaperReceiptRules.value(after: #"\b(biaya admin|biaya layanan|admin fee)\b"#, at: $0, in: lines)
         }.first
 
+        // Label "total" juga mencakup "total bayar" dan "total pembayaran".
         // Total bayar sudah termasuk diskon dan biaya admin. Biaya admin dicatat terpisah, jadi dikurangkan.
-        let paid = PaperReceiptRules.values(after: #"\b(total bayar|total pembayaran|total)\b"#, in: lines)
+        let paid = PaperReceiptRules.values(after: PaperReceiptRules.totalLabel, in: lines)
         let candidates = paid.isEmpty
             ? PaperReceiptRules.values(after: #"\b(nominal|jumlah)\b"#, in: lines)
             : paid.map { $0 - (adminFee ?? 0) }.filter { $0 > 0 }

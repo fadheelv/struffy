@@ -71,4 +71,50 @@ final class PaperReceiptTests: XCTestCase {
         guard case .needsReview(let f, let r) = parse("TOKO A\nTOTAL\n22.12.2026") else { return XCTFail() }
         XCTAssertNil(f.total); XCTAssertEqual(r, [.totalMissing])
     }
+    // Pola di bawah ini muncul di struk asli.
+    func testTotalReadWithStrayCharacters() {
+        for line in ["Tota l 109.000", "GRAND TOTALÙ Rp 109, 000", "T0TAL 109.000"] {
+            guard case .confident(let f) = parse("TOKO A\n22/12/2026\n\(line)") else { XCTFail(line); continue }
+            XCTAssertEqual(f.total, 109000)
+        }
+    }
+    func testPartialTotalsAreNotTotal() {
+        guard case .confident(let f) = parse("TOKO A\n22/12/2026\nSUB-TOTAL 60.000\nTotal Food 40.000\nTotal Beverage 20.000\nTOTAL DISCOUNI 10.000-\nTOTAL 50.000") else { return XCTFail() }
+        XCTAssertEqual(f.total, 50000)
+    }
+    func testImplausiblySmallTotalNeedsReview() {
+        for line in ["TOTAL 2 BCA", "TOTAL 140,91"] {
+            guard case .needsReview(let f, let r) = parse("TOKO A\n22/12/2026\n\(line)") else { XCTFail(line); continue }
+            XCTAssertNil(f.total); XCTAssertEqual(r, [.totalMissing])
+        }
+    }
+    func testMerchantIsOnlyTakenFromHeader() {
+        guard case .confident(let f) = parse("Bon CA80-135 Kasir : ANI\nTEH BOTOL 1 5,000 5,000\nTOTAL 5.000\n22/12/2026\nKRITIK DAN SARAN") else { return XCTFail() }
+        XCTAssertEqual(f.merchant, "Tanpa nama")
+    }
+    func testAddressAndMetadataAreNotMerchant() {
+        guard case .confident(let f) = parse("NPWP: 001.337.994\nJl. Merdeka 12\nNo. meja: 16\nTOKO A\n22/12/2026\nTOTAL 5.000") else { return XCTFail() }
+        XCTAssertEqual(f.merchant, "TOKO A")
+    }
+    func testItemCountBeforeLabelIsIgnored() {
+        guard case .confident(let f) = parse("TOKO A\n22/12/2026\n12 items Grand Total : 370.000") else { return XCTFail() }
+        XCTAssertEqual(f.total, 370000)
+    }
+    func testLargerAmountBelowTotalNeedsReview() {
+        // "Subtotal" yang terpotong jadi "total", atau total sebelum pajak.
+        guard case .needsReview(let f, let r) = parse("TOKO A\n22/12/2026\ntotal Rp 94.545\nPB1 Rp 9.455\nRp 104.000\nBANK Rp 104.000") else { return XCTFail() }
+        XCTAssertNil(f.total); XCTAssertEqual(r, [.totalAmbiguous([94545, 104000])])
+    }
+    func testCashBelowTotalIsNotSuspicious() {
+        guard case .confident(let f) = parse("TOKO A\n22/12/2026\nTOTAL 94.545\nTUNAI 100.000\nKEMBALI 5.455\nTELP 1500280") else { return XCTFail() }
+        XCTAssertEqual(f.total, 94545)
+    }
+    func testStrayMarksAroundMerchantAreTrimmed() {
+        guard case .confident(let f) = parse("* TOKO A»\n22/12/2026\nTOTAL 5.000") else { return XCTFail() }
+        XCTAssertEqual(f.merchant, "TOKO A")
+    }
+    func testCutOffItemPriceStillEndsHeader() {
+        guard case .confident(let f) = parse("Bon CA80-135\nTEH BOTOL 1 5,000 5,00\nTOTAL 5.000\n22/12/2026") else { return XCTFail() }
+        XCTAssertEqual(f.merchant, "Tanpa nama")
+    }
 }

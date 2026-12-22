@@ -54,12 +54,15 @@ public struct TextBox: Equatable {
     public var minY: Double
     public var maxX: Double
     public var maxY: Double
+    /// Kemiringan teks (dy/dx). Positif berarti makin ke kanan makin turun.
+    public var slope: Double
 
-    public init(text: String, minX: Double, minY: Double, maxX: Double, maxY: Double) {
+    public init(text: String, minX: Double, minY: Double, maxX: Double, maxY: Double, slope: Double = 0) {
         self.text = text
         self.minX = minX
         self.minY = minY
         self.maxX = maxX
         self.maxY = maxY
+        self.slope = slope
     }
 }

@@ -14,6 +14,8 @@ final class AccuracyTests: XCTestCase {
         let date: Double
         let merchant: Double
         let maxConfidentWrong: Int
+        /// Bagian dari `maxConfidentWrong` yang total atau tanggalnya salah. Harus selalu 0.
+        let maxConfidentWrongTotalOrDate: Int
     }
 
     func testFixtureAccuracy() throws {
@@ -31,6 +33,7 @@ final class AccuracyTests: XCTestCase {
         let today = try XCTUnwrap(Calendar.jakarta.date(from: DateComponents(year: 2026, month: 12, day: 31)))
         var correct = ["total": 0, "date": 0, "merchant": 0]
         var confidentWrong: [String] = []
+        var confidentWrongTotalOrDate: [String] = []
 
         for name in names {
             let expected = try JSONDecoder().decode(
@@ -64,6 +67,7 @@ final class AccuracyTests: XCTestCase {
             let wrong = results.filter { !$0.value }.keys.sorted()
             if !wrong.isEmpty { print("salah | \(name) | \(wrong.joined(separator: ", "))") }
             if isConfident && !wrong.isEmpty { confidentWrong.append(name) }
+            if isConfident && wrong.contains(where: { $0 != "merchant" }) { confidentWrongTotalOrDate.append(name) }
         }
 
         print("field | benar/jumlah | %")
@@ -75,5 +79,8 @@ final class AccuracyTests: XCTestCase {
         // Angka terpenting: hasil yakin langsung tersimpan tanpa dicek pengguna.
         print("yakin tapi salah | \(confidentWrong.count) | \(confidentWrong.joined(separator: ", "))")
         XCTAssertLessThanOrEqual(confidentWrong.count, baseline.maxConfidentWrong, "\(confidentWrong)")
+        print("yakin tapi total/tanggal salah | \(confidentWrongTotalOrDate.count) | \(confidentWrongTotalOrDate.joined(separator: ", "))")
+        XCTAssertLessThanOrEqual(
+            confidentWrongTotalOrDate.count, baseline.maxConfidentWrongTotalOrDate, "\(confidentWrongTotalOrDate)")
     }
 }

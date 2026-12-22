@@ -17,4 +17,16 @@ final class LineAssemblerTests: XCTestCase {
                      TextBox(text: "Rp 54.500", minX: 0.05, minY: 0.53, maxX: 0.3, maxY: 0.55)]
         XCTAssertEqual(LineAssembler.lines(from: boxes), ["TOTAL", "Rp 54.500"])
     }
+    func testTiltedRowsAreJoinedAlongTheTilt() {
+        // Kertas miring: di kanan, tiap baris turun satu baris penuh. Tanpa koreksi, "Total" berpasangan dengan 9.455.
+        let slope = 0.05
+        func box(_ text: String, row: Int, x: Double, width: Double) -> TextBox {
+            let center = 0.5 + Double(row) * 0.035 + slope * (x + width / 2 - 0.5)
+            return TextBox(text: text, minX: x, minY: center - 0.01, maxX: x + width, maxY: center + 0.01, slope: slope)
+        }
+        let boxes = [box("Subtotal", row: 0, x: 0.05, width: 0.2), box("94.545", row: 0, x: 0.75, width: 0.2),
+                     box("PB1", row: 1, x: 0.05, width: 0.1), box("9.455", row: 1, x: 0.75, width: 0.2),
+                     box("Total", row: 2, x: 0.05, width: 0.15), box("104.000", row: 2, x: 0.75, width: 0.2)]
+        XCTAssertEqual(LineAssembler.lines(from: boxes.shuffled()), ["Subtotal 94.545", "PB1 9.455", "Total 104.000"])
+    }
 }

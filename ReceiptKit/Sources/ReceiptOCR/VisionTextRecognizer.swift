@@ -32,8 +32,18 @@ public struct VisionTextRecognizer: TextRecognizing {
         let boxes = (request.results ?? []).compactMap { observation -> TextBox? in
             guard let text = observation.topCandidates(1).first?.string else { return nil }
             // Vision memakai asal di kiri bawah, TextBox di kiri atas.
-            let box = observation.boundingBox
-            return TextBox(text: text, minX: box.minX, minY: 1 - box.maxY, maxX: box.maxX, maxY: 1 - box.minY)
+            // boundingBox ikut membesar kalau teksnya miring, jadi tinggi diambil dari sudut-sudutnya.
+            let o = observation
+            let centerY = 1 - (o.topLeft.y + o.topRight.y + o.bottomLeft.y + o.bottomRight.y) / 4
+            let height = (o.topLeft.y + o.topRight.y - o.bottomLeft.y - o.bottomRight.y) / 2
+            let width = o.topRight.x + o.bottomRight.x - o.topLeft.x - o.bottomLeft.x
+            let rise = o.topRight.y + o.bottomRight.y - o.topLeft.y - o.bottomLeft.y
+            return TextBox(
+                text: text,
+                minX: o.boundingBox.minX, minY: centerY - height / 2,
+                maxX: o.boundingBox.maxX, maxY: centerY + height / 2,
+                slope: width > 0 ? -rise / width : 0
+            )
         }
         return LineAssembler.lines(from: boxes)
     }

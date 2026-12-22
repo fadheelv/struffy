@@ -1,11 +1,12 @@
 #if os(macOS)
+import AppKit
 import Foundation
 import ImageIO
 import PDFKit
 import ReceiptKit
 import ReceiptOCR
 
-let usage = "Pakai: receipt-ocr <gambar atau pdf> [--kind camera|screenshot] [--fixture <nama>]"
+let usage = "Pakai: receipt-ocr <gambar atau pdf> [--kind camera|screenshot] [--fixture <nama>] [--save-image <png>]"
 
 func fail(_ message: String) -> Never {
     FileHandle.standardError.write(Data((message + "\n").utf8))
@@ -32,6 +33,12 @@ func loadImage(_ url: URL) -> CGImage? {
         kCGImageSourceCreateThumbnailWithTransform: true,
         kCGImageSourceThumbnailMaxPixelSize: max(width, height),
     ] as CFDictionary)
+}
+
+/// Menyimpan gambar yang benar-benar dibaca OCR, untuk mengecek hasil pelurusan.
+func writeImage(_ image: CGImage, to url: URL) throws {
+    guard let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { return }
+    try data.write(to: url)
 }
 
 func writeFixture(_ name: String, lines: [String], kind: String, outcome: ParseOutcome) throws {
@@ -68,14 +75,19 @@ func writeFixture(_ name: String, lines: [String], kind: String, outcome: ParseO
 var path: String?
 var kindName = "camera"
 var fixture: String?
+var saveImage: String?
 var arguments = Array(CommandLine.arguments.dropFirst())
 while !arguments.isEmpty {
     let argument = arguments.removeFirst()
     switch argument {
-    case "--kind", "--fixture":
+    case "--kind", "--fixture", "--save-image":
         guard !arguments.isEmpty else { fail(usage) }
         let value = arguments.removeFirst()
-        if argument == "--kind" { kindName = value } else { fixture = value }
+        switch argument {
+        case "--kind": kindName = value
+        case "--fixture": fixture = value
+        default: saveImage = value
+        }
     default:
         guard path == nil, !argument.hasPrefix("--") else { fail(usage) }
         path = argument
@@ -85,9 +97,11 @@ guard let path, ["camera", "screenshot"].contains(kindName) else { fail(usage) }
 if let fixture, fixture.isEmpty || fixture.contains("/") || fixture == "baseline" {
     fail("Nama fixture tidak valid: \(fixture)")
 }
-guard let image = loadImage(URL(fileURLWithPath: path)) else { fail("Gambar tidak bisa dibuka: \(path)") }
+guard var image = loadImage(URL(fileURLWithPath: path)) else { fail("Gambar tidak bisa dibuka: \(path)") }
 
 do {
+    if kindName == "camera" { image = try rectifyDocument(image) }
+    if let saveImage { try writeImage(image, to: URL(fileURLWithPath: saveImage)) }
     let lines = try await VisionTextRecognizer().lines(in: image)
     let outcome = ReceiptParser.parse(lines: lines, kind: kindName == "camera" ? .camera : .screenshot, today: Date())
     print(lines.joined(separator: "\n"))

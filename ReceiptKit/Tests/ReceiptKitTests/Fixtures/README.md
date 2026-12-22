@@ -10,6 +10,7 @@ Setiap fixture terdiri dari dua file dengan nama yang sama:
 ## Menambah fixture
 
 1. Dari folder repo, jalankan `swift run --package-path ReceiptKit receipt-ocr <file> --kind camera --fixture <nama>`. Pakai `--kind screenshot` untuk screenshot. Untuk struk kertas, pakai **Pindai Dokumen** di app Files supaya hasilnya terpotong dan lurus.
+   Untuk `camera`, alat ini memotong dan meluruskan foto dulu supaya mirip hasil pemindai di aplikasi. Pakai `--save-image <png>` untuk melihat gambar yang dibaca OCR.
    Setelah Task 12, build DEBUG aplikasi juga punya tombol **Ekspor teks OCR** untuk membuat file `.txt`.
 2. Bandingkan JSON dengan foto aslinya, lalu koreksi. Isi awalnya cuma tebakan parser.
 3. Hapus data pribadi dari `.txt` dan `.json` **sebelum commit**: nama orang, nomor rekening, nomor telepon, dan nomor kartu. Ganti dengan data palsu yang bentuknya sama, supaya tata letaknya tetap teruji.
@@ -19,6 +20,6 @@ Jangan commit foto aslinya.
 
 ## Baseline
 
-`baseline.json` berisi akurasi minimum per field (0–1) dan `maxConfidentWrong`, yaitu batas jumlah hasil yang dianggap yakin tapi salah. Test gagal kalau akurasi turun atau jumlah itu naik.
+`baseline.json` berisi akurasi minimum per field (0–1) dan `maxConfidentWrong`, yaitu batas jumlah hasil yang dianggap yakin tapi salah. `maxConfidentWrongTotalOrDate` menghitung bagian yang total atau tanggalnya salah, dan harus tetap 0. Test gagal kalau akurasi turun atau jumlah itu naik.
 
-Setelah aturan diperbaiki dan akurasi membaik, salin angka dari tabel yang dicetak test ke `baseline.json`. Akurasi bisa turun waktu fixture baru yang lebih sulit ditambahkan. Dalam kasus itu baseline boleh diturunkan, dengan alasannya di pesan commit. `maxConfidentWrong` sebaiknya tetap 0, karena hasil yakin langsung tersimpan tanpa dicek pengguna.
+Setelah aturan diperbaiki dan akurasi membaik, salin angka dari tabel yang dicetak test ke `baseline.json`. Akurasi bisa turun waktu fixture baru yang lebih sulit ditambahkan. Dalam kasus itu baseline boleh diturunkan, dengan alasannya di pesan commit. Hasil yakin langsung tersimpan tanpa dicek pengguna, jadi `maxConfidentWrong` sebaiknya terus diturunkan. Isinya sekarang hanya nama toko yang salah, kebanyakan karena namanya berupa logo.

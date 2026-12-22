@@ -1,0 +1,19 @@
+9B
+SOLARIA Restaurant
+Date: 29 March 2026 17:18:37
+Receipt No.:273RC1234567/04793
+Cashier: Siti Aminah
+No Customer:1 DINE IN
+Chicken Cordon Bleu + 51,819
+Nasi Dan Salad
+Nasi Goreng Bebek 2 90,910
+Cabe Ijo
+Thai Tea 65,457
+ITEMS: 6 208,186
+Pb1 10% 20,819
+Before Rounding 229,005
+Rounding -5
+Total 229,000
+BCA QRIS 229,000
+Terima Kasih
+Atas Kunjungan Anda

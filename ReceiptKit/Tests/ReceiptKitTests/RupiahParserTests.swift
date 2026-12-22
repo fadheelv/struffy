@@ -20,4 +20,19 @@ final class RupiahParserTests: XCTestCase {
         XCTAssertTrue(RupiahParser.isAmountOnly("54.500,00"))
         XCTAssertFalse(RupiahParser.isAmountOnly("TUNAI 10.000"))
     }
+    // Pola di bawah ini muncul di struk asli.
+    func testSpaceAfterSeparatorIsJoined() {
+        XCTAssertEqual(RupiahParser.parse("Rp 160, 001"), 160001)
+        XCTAssertEqual(RupiahParser.parse("109. 000"), 109000)
+        XCTAssertTrue(RupiahParser.isAmountOnly("109. 000"))
+    }
+    func testTrailingDash() {
+        XCTAssertEqual(RupiahParser.parse("Rp.500.000.-"), 500000)
+        XCTAssertEqual(RupiahParser.parse("Rp500.000,-"), 500000)
+    }
+    func testCutOffAmountIsNotGuessed() {
+        XCTAssertNil(RupiahParser.parse("Total Belanja 59,"))
+        XCTAssertNil(RupiahParser.parse("1.254.00"))    // digit terakhir hilang, bukan desimal
+        XCTAssertNil(RupiahParser.parse("264.5000"))
+    }
 }
