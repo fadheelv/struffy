@@ -5,9 +5,23 @@ public enum ReceiptParser {
     public static func parse(
         lines: [String], kind: InputKind, today: Date, calendar: Calendar = .jakarta
     ) -> ParseOutcome {
-        let result = PaperReceiptRules.fields(from: lines)
-        let reasons = reviewReasons(result.fields, result.totalCandidates, today: today, calendar: calendar)
-        return outcome(result.fields, reasons)
+        switch kind {
+        case .camera:
+            let result = PaperReceiptRules.fields(from: lines)
+            return outcome(result.fields, reviewReasons(result.fields, result.totalCandidates, today: today, calendar: calendar))
+
+        case .screenshot:
+            if PaymentScreenshotRules.isIncoming(lines) { return .rejected(.incomingMoney) }
+            if let source = PaymentScreenshotRules.source(of: lines) {
+                let result = PaymentScreenshotRules.fields(from: lines, source: source)
+                return outcome(result.fields, reviewReasons(result.fields, result.totalCandidates, today: today, calendar: calendar))
+            }
+            // Aplikasi tidak dikenal: dibaca dengan aturan kertas, dan selalu minta dicek.
+            var result = PaperReceiptRules.fields(from: lines)
+            result.fields.source = .unknownScreenshot
+            let reasons = reviewReasons(result.fields, result.totalCandidates, today: today, calendar: calendar)
+            return .needsReview(result.fields, reasons + [.unknownScreenshotSource])
+        }
     }
 
     private static func outcome(_ fields: ReceiptFields, _ reasons: [ReviewReason]) -> ParseOutcome {

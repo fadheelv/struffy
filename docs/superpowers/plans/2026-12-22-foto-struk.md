@@ -329,7 +329,7 @@ func testDateWithMonthNameIsNotMerchant() {
 - Consumes: Task 2–4.
 - Produces (internal): `enum PaymentScreenshotRules { static func source(of lines: [String]) -> PaymentSource?; static func isIncoming(_ lines: [String]) -> Bool; static func fields(from lines: [String], source: PaymentSource) -> (fields: ReceiptFields, totalCandidates: [Int]) }`
 
-- [ ] **Step 1: Tulis test yang gagal.** Helper memakai `kind: .screenshot`.
+- [x] **Step 1: Tulis test yang gagal.** Helper memakai `kind: .screenshot`.
 
 ```swift
 func testGoPayWithAdminFee() {
@@ -368,16 +368,16 @@ func testUnknownSourceFallsBackAndNeedsReview() {
 }
 ```
 
-- [ ] **Step 2:** `swift test --package-path ReceiptKit --filter PaymentScreenshotTests`. Expected: FAIL.
-- [ ] **Step 3: Implementasi.**
+- [x] **Step 2:** `swift test --package-path ReceiptKit --filter PaymentScreenshotTests`. Expected: FAIL.
+- [x] **Step 3: Implementasi.**
   - Sumber dicek berurutan, tidak peka huruf besar, per kata utuh: `gopay`, `shopeepay`, `ovo`, `dana`, lalu bank (`bca`, `mandiri`, `livin`, `bri`, `brimo`, `bni`, `jenius`, `seabank`, `blu`). Sebelum dicek, hapus frasa `sumber dana`, `dana masuk`, dan `dana keluar`, karena frasa itu muncul di bukti transfer bank dan bukan berarti aplikasi DANA.
   - Uang masuk: `top up|topup|isi saldo|dana masuk|uang masuk|transfer masuk|terima uang|diterima dari|rekening sendiri|pindah saldo`.
   - Tiga angka dibaca dengan `value(after:at:in:)` dari Task 4, dari baris yang sama atau baris berikutnya: total bayar (label `total bayar|total pembayaran|total`, kecuali baris yang cocok dengan daftar pengecualian total di Task 4 seperti `Total diskon`), biaya admin (`biaya admin|biaya layanan|admin fee`), dan nominal (`nominal|jumlah`).
   - Total = total bayar dikurangi biaya admin bila ada. Nominal hanya dipakai kalau tidak ada total bayar. Dengan urutan ini diskon dan promo ikut terhitung, karena yang dicatat adalah uang yang benar-benar keluar.
   - Toko: nilai setelah label `nama merchant|merchant|penerima|tujuan|ke` yang ada di awal baris, di baris yang sama setelah `:` atau di baris berikutnya. Kalau tidak ada, `"Tanpa nama"`.
-- [ ] **Step 4: Cabang `.screenshot` di `ReceiptParser`.** Uang masuk langsung `.rejected(.incomingMoney)`. Sumber dikenal memakai aturan screenshot dengan aturan ragu yang sama seperti Task 4. Sumber tidak dikenal memakai aturan kertas dengan `source = .unknownScreenshot`, ditambah `.unknownScreenshotSource` di akhir daftar alasan, sehingga hasilnya selalu `.needsReview`.
-- [ ] **Step 5:** Jalankan semua test paket. Expected: PASS.
-- [ ] **Step 6:** Commit `feat(receiptkit): payment screenshot rules`.
+- [x] **Step 4: Cabang `.screenshot` di `ReceiptParser`.** Uang masuk langsung `.rejected(.incomingMoney)`. Sumber dikenal memakai aturan screenshot dengan aturan ragu yang sama seperti Task 4. Sumber tidak dikenal memakai aturan kertas dengan `source = .unknownScreenshot`, ditambah `.unknownScreenshotSource` di akhir daftar alasan, sehingga hasilnya selalu `.needsReview`.
+- [x] **Step 5:** Jalankan semua test paket. Expected: PASS.
+- [x] **Step 6:** Commit `feat(receiptkit): payment screenshot rules`.
 
 ---
 
