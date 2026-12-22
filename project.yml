@@ -29,6 +29,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_NSCameraUsageDescription: "Kamera dipakai untuk memfoto struk."
+        # Hanya enkripsi bawaan iOS, jadi pertanyaan export compliance tidak muncul di setiap upload.
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
   StruffyShare:
     type: app-extension
     platform: iOS

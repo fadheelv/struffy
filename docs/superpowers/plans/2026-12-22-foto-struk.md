@@ -635,7 +635,7 @@ enum CaptureResult {
 **Files:**
 - Create: `README.md`, `docs/testflight-checklist.md`
 
-- [ ] **Step 1:** Isi `README.md`:
+- [x] **Step 1:** Isi `README.md`:
   - Masalah yang diselesaikan, dalam satu paragraf.
   - GIF demo.
   - Alasan semua diproses di perangkat (privasi, tanpa biaya server).
@@ -643,14 +643,14 @@ enum CaptureResult {
   - Arsitektur, yaitu `ReceiptKit` dan aplikasi.
   - Tabel akurasi dari `AccuracyTests` beserta jumlah fixture.
   - Cara menjalankan test.
-- [ ] **Step 2:** Isi `docs/testflight-checklist.md`:
+- [x] **Step 2:** Isi `docs/testflight-checklist.md`:
   - Akun Apple Developer berbayar.
   - Ikon aplikasi.
   - Deskripsi privasi: "Data tidak dikumpulkan".
   - Daftar penguji.
   - Formulir masukan, berupa tautan Google Form yang diisi pemilik.
-- [ ] **Step 3:** Pastikan ketiga syarat portofolio di spesifikasi punya tempat yang jelas untuk diisi:
+- [x] **Step 3:** Pastikan ketiga syarat portofolio di spesifikasi punya tempat yang jelas untuk diisi:
   - jumlah fixture dan akurasi di README
   - jumlah penguji
   - catatan masukan di `docs/feedback.md`
-- [ ] **Step 4:** Jalankan semua test (`swift test --package-path ReceiptKit` dan `xcodebuild test`). Expected: PASS. Commit `docs: readme and release checklist`.
+- [x] **Step 4:** Jalankan semua test (`swift test --package-path ReceiptKit` dan `xcodebuild test`). Expected: PASS. Commit `docs: readme and release checklist`.
