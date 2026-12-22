@@ -243,7 +243,7 @@ func testFuture() {
   - `enum PaperReceiptRules { static func fields(from lines: [String]) -> (fields: ReceiptFields, totalCandidates: [Int]) }` (internal, `source = .paperReceipt`)
   - `public enum ReceiptParser { public static func parse(lines: [String], kind: InputKind, today: Date, calendar: Calendar = .jakarta) -> ParseOutcome }`
 
-- [ ] **Step 1: Tulis test yang gagal.** Helper `parse(_ text: String) -> ParseOutcome` memecah teks per baris, memakai `kind: .camera` dan `today` = 2026-12-22 Jakarta.
+- [x] **Step 1: Tulis test yang gagal.** Helper `parse(_ text: String) -> ParseOutcome` memecah teks per baris, memakai `kind: .camera` dan `today` = 2026-12-22 Jakarta.
 
 ```swift
 let indomaret = """
@@ -305,16 +305,16 @@ func testDateWithMonthNameIsNotMerchant() {
 }
 ```
 
-- [ ] **Step 2:** `swift test --package-path ReceiptKit --filter PaperReceiptTests`. Expected: FAIL.
-- [ ] **Step 3: Implementasi `PaperReceiptRules.fields(from:)`.**
+- [x] **Step 2:** `swift test --package-path ReceiptKit --filter PaperReceiptTests`. Expected: FAIL.
+- [x] **Step 3: Implementasi `PaperReceiptRules.fields(from:)`.**
   - Baris total: cocok dengan `(?i)\b(grand\s*total|total)\b` dan tidak mengandung `(?i)sub\s*total|tunai|cash|kembali|change|item|qty|hemat|diskon|ppn|pajak|tax|poin|point`.
   - Angkanya diambil dari sisa baris setelah label. Kalau sisa baris tidak berisi angka (kosong, hanya `:`, atau kata seperti `BELANJA`), pakai baris berikutnya bila `RupiahParser.isAmountOnly` benar untuk baris itu. Fungsi `value(after:at:in:)` ini dipakai ulang di Task 5.
   - Kandidat total adalah nilai unik, urut naik.
   - Tanggal diambil dari baris pertama yang terbaca `ReceiptDateParser`.
   - Toko diambil dari baris pertama yang mengandung minimal 2 huruf, bukan baris total, dan tidak terbaca sebagai tanggal, lalu di-trim. Kalau tidak ada, `"Tanpa nama"`. Tanpa dua pengecualian itu, `testEmptyMerchant` menghasilkan `"TOTAL 5.000"` dan `22 Des 2026` bisa jadi nama toko.
-- [ ] **Step 4: Implementasi `ReceiptParser.parse` untuk `.camera`.** Total diisi hanya kalau ada tepat satu kandidat. Alasan ragu diurutkan: `totalMissing` atau `totalAmbiguous(kandidat)`, lalu `dateMissing` atau `dateInFuture`. Tanpa alasan berarti `.confident`, ada alasan berarti `.needsReview`. Cabang `.screenshot` sementara memanggil aturan kertas; diganti di Task 5.
-- [ ] **Step 5:** Jalankan test yang sama. Expected: PASS.
-- [ ] **Step 6:** Commit `feat(receiptkit): paper receipt rules`.
+- [x] **Step 4: Implementasi `ReceiptParser.parse` untuk `.camera`.** Total diisi hanya kalau ada tepat satu kandidat. Alasan ragu diurutkan: `totalMissing` atau `totalAmbiguous(kandidat)`, lalu `dateMissing` atau `dateInFuture`. Tanpa alasan berarti `.confident`, ada alasan berarti `.needsReview`. Cabang `.screenshot` sementara memanggil aturan kertas; diganti di Task 5.
+- [x] **Step 5:** Jalankan test yang sama. Expected: PASS.
+- [x] **Step 6:** Commit `feat(receiptkit): paper receipt rules`.
 
 ---
 
