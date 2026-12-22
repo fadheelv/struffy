@@ -29,4 +29,10 @@ final class LineAssemblerTests: XCTestCase {
                      box("Total", row: 2, x: 0.05, width: 0.15), box("104.000", row: 2, x: 0.75, width: 0.2)]
         XCTAssertEqual(LineAssembler.lines(from: boxes.shuffled()), ["Subtotal 94.545", "PB1 9.455", "Total 104.000"])
     }
+    func testCyrillicAndGreekLookalikesBecomeLatin() {
+        // Vision kadang membaca huruf Latin sebagai huruf Kiril atau Yunani yang bentuknya sama.
+        let boxes = [TextBox(text: "\u{041A}\u{043E}\u{0440}\u{0456} Kenangan", minX: 0, minY: 0.1, maxX: 0.5, maxY: 0.12),
+                     TextBox(text: "\u{0422}\u{039F}\u{0422}\u{0410}L 7.500", minX: 0, minY: 0.2, maxX: 0.5, maxY: 0.22)]
+        XCTAssertEqual(LineAssembler.lines(from: boxes), ["Kopi Kenangan", "TOTAL 7.500"])
+    }
 }
