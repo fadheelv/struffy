@@ -8,6 +8,9 @@ import SwiftUI
 struct StruffyApp: App {
     private let container: ModelContainer?
     @State private var model: CaptureModel?
+    @Environment(\.scenePhase) private var scenePhase
+    /// Berubah kalau Share Extension menyimpan transaksi, supaya Beranda membaca ulang database.
+    @State private var seenChange = SharedStore.lastChange
 
     init() {
         do {
@@ -25,7 +28,14 @@ struct StruffyApp: App {
         WindowGroup {
             Group {
                 if let container, let model {
-                    HomeView(model: model).modelContainer(container)
+                    HomeView(model: model)
+                        .id(seenChange)
+                        .modelContainer(container)
+                        .onChange(of: scenePhase, initial: true) { _, phase in
+                            guard phase == .active else { return }
+                            if SharedStore.lastChange != seenChange { seenChange = SharedStore.lastChange }
+                            model.openSharedDraft()
+                        }
                 } else {
                     ContentUnavailableView(
                         "Data tidak bisa dibuka", systemImage: "externaldrive.badge.exclamationmark",

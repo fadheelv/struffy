@@ -27,4 +27,12 @@ enum SharedStore {
         }
         return try ModelContainer(for: Transaction.self, MerchantCategory.self, configurations: configuration)
     }
+
+    /// Share Extension menyimpan langsung ke database yang sama, dari proses lain.
+    /// Penanda ini memberi tahu aplikasi supaya daftar transaksinya dibaca ulang.
+    private static let changeKey = "lastExternalChange"
+    private static var defaults: UserDefaults { UserDefaults(suiteName: appGroup) ?? .standard }
+
+    static func markChanged() { defaults.set(Date().timeIntervalSince1970, forKey: changeKey) }
+    static var lastChange: Double { defaults.double(forKey: changeKey) }
 }

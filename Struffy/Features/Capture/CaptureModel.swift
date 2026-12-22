@@ -14,6 +14,10 @@ final class CaptureModel {
         let photoFilename: String
         let category: String
         let ocrLines: [String]
+        /// Ada kalau hasil ini datang dari Share Extension.
+        var draftID: UUID?
+        /// Draf dari Share Extension yang mirip transaksi yang sudah ada. Ditandai supaya pengguna tahu alasannya.
+        var isDuplicate = false
     }
 
     enum ReviewOutcome { case saved, duplicate }
@@ -25,9 +29,19 @@ final class CaptureModel {
     var toast: Transaction?
 
     @ObservationIgnored private let coordinator: CaptureCoordinator
+    @ObservationIgnored private let drafts: PendingStore
 
-    init(coordinator: CaptureCoordinator) {
+    init(coordinator: CaptureCoordinator, drafts: PendingStore = .shared) {
         self.coordinator = coordinator
+        self.drafts = drafts
+    }
+
+    /// Membuka draf pertama dari Share Extension di layar Cek hasil, kalau layar sedang kosong.
+    func openSharedDraft() {
+        guard review == nil, duplicate == nil, !isReading, let draft = drafts.first() else { return }
+        review = Pending(fields: draft.fields, reasons: draft.reasons, photoFilename: draft.photoFilename,
+                         category: draft.category, ocrLines: draft.ocrLines, draftID: draft.id,
+                         isDuplicate: draft.isDuplicate)
     }
 
     func capture(_ image: CGImage, kind: InputKind) async {
@@ -43,12 +57,12 @@ final class CaptureModel {
             case .duplicate(let fields, let photo, let category, let lines):
                 duplicate = Pending(fields: fields, reasons: [], photoFilename: photo, category: category, ocrLines: lines)
             case .rejected(.incomingMoney):
-                message = "Ini uang masuk atau top-up, jadi tidak dicatat sebagai pengeluaran."
+                message = CaptureMessage.incomingMoney
             }
         } catch CaptureError.noText {
-            message = "Teks tidak terbaca. Coba foto ulang dengan cahaya lebih terang."
+            message = CaptureMessage.noText
         } catch {
-            fail("Gambar tidak bisa diproses. Coba lagi.", error)
+            fail(CaptureMessage.failed, error)
         }
     }
 
@@ -60,13 +74,17 @@ final class CaptureModel {
         let transaction = try coordinator.save(
             fields, category: draft.category, photoFilename: pending.photoFilename, ocrLines: pending.ocrLines)
         review = nil
+        if let id = pending.draftID { drafts.remove(id) }
         toast = transaction
         if draft.category != pending.category { try coordinator.remember(draft.category, for: fields.merchant) }
         return .saved
     }
 
     func cancelReview() {
-        if let review { PhotoStore.delete(review.photoFilename) }
+        if let review {
+            PhotoStore.delete(review.photoFilename)
+            if let id = review.draftID { drafts.remove(id) }
+        }
         review = nil
     }
 

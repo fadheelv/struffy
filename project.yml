@@ -15,6 +15,7 @@ targets:
     dependencies:
       - package: ReceiptKit
         products: [ReceiptKit, ReceiptOCR]
+      - target: StruffyShare
     entitlements:
       path: Struffy/Struffy.entitlements
       properties:
@@ -28,6 +29,43 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_NSCameraUsageDescription: "Kamera dipakai untuk memfoto struk."
+  StruffyShare:
+    type: app-extension
+    platform: iOS
+    # Extension memakai ulang kode simpan aplikasi, supaya aturan "tidak menyimpan tanpa total" cuma ada di satu tempat.
+    sources:
+      - StruffyShare
+      - Struffy/Models
+      - Struffy/Services
+      - Struffy/Formatting
+      - Struffy/Shared/ImageLoader.swift
+      - Struffy/Shared/Theme.swift
+      - Struffy/Features/Capture/CaptureCoordinator.swift
+      - Struffy/Features/Capture/ReceiptDraft.swift
+      - Struffy/Features/Capture/ShareFlow.swift
+    dependencies:
+      - package: ReceiptKit
+        products: [ReceiptKit, ReceiptOCR]
+    entitlements:
+      path: StruffyShare/StruffyShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.fadhil.struffy]
+    info:
+      path: StruffyShare/Info.plist
+      properties:
+        CFBundleDisplayName: Struffy
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsImageWithMaxCount: 1
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.fadhil.struffy.share
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
   StruffyTests:
     type: bundle.unit-test
     platform: iOS

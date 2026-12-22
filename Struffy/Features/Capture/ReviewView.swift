@@ -19,6 +19,12 @@ struct ReviewView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if pending.isDuplicate {
+                    Label("Transaksi yang sama sudah tercatat. Simpan hanya kalau ini pembayaran lain.",
+                          systemImage: "exclamationmark.triangle.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(.orange)
+                }
                 Section { ReceiptPhoto(filename: pending.photoFilename) }
                 ReceiptForm(draft: $draft, reasons: pending.reasons)
             }

@@ -620,12 +620,12 @@ enum CaptureResult {
 **Interfaces:**
 - Consumes: `SharedStore`, `CaptureCoordinator`, `VisionTextRecognizer`.
 
-- [ ] **Step 1:** Extension menerima `public.image` dan maksimal 1 gambar (`NSExtensionActivationSupportsImageWithMaxCount = 1`).
-- [ ] **Step 2:** `ShareViewController` memuat gambar, mengecilkannya sampai sisi terpanjang maksimal 2048 piksel, lalu menjalankan `CaptureCoordinator.process(image, kind: .screenshot)` dengan `SharedStore.container()`. Gambar dikecilkan karena Share Extension punya batas memori yang jauh lebih kecil dari aplikasi, dan OCR `.accurate` pada screenshot penuh bisa melewatinya.
+- [x] **Step 1:** Extension menerima `public.image` dan maksimal 1 gambar (`NSExtensionActivationSupportsImageWithMaxCount = 1`).
+- [x] **Step 2:** `ShareViewController` memuat gambar, mengecilkannya sampai sisi terpanjang maksimal 2048 piksel, lalu menjalankan `CaptureCoordinator.process(image, kind: .screenshot)` dengan `SharedStore.container()`. Gambar dikecilkan karena Share Extension punya batas memori yang jauh lebih kecil dari aplikasi, dan OCR `.accurate` pada screenshot penuh bisa melewatinya.
   - `.saved`: tampilkan "Tersimpan: {toko} {Rp}", lalu tutup.
   - `.rejected`: tampilkan pesan yang sama seperti Task 11.
   - `.review` atau `.duplicate`: jangan buat `Transaction`. Simpan file draf `pending/<uuid>.json` di App Group, berisi `ReceiptFields`, alasan, nama foto, dan kategori. Tampilkan "Perlu dicek. Buka Struffy untuk menyelesaikan."
-- [ ] **Step 3:** Aplikasi utama memeriksa folder `pending/` saat aktif dan membuka `ReviewView` untuk draf pertama. Draf dihapus setelah disimpan atau dibatalkan.
+- [x] **Step 3:** Aplikasi utama memeriksa folder `pending/` saat aktif dan membuka `ReviewView` untuk draf pertama. Draf dihapus setelah disimpan atau dibatalkan.
 - [ ] **Step 4:** Verifikasi manual di iPhone: screenshot GoPay, Bagikan, pilih Struffy. Transaksi harus muncul di Beranda. Commit `feat(share): share extension`.
 
 ---
