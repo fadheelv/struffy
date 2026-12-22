@@ -575,8 +575,8 @@ enum CaptureResult {
 **Interfaces:**
 - Consumes: `CaptureCoordinator`, `CaptureResult`.
 
-- [ ] **Step 1:** `DocumentScannerView` membungkus `VNDocumentCameraViewController` dan mengembalikan halaman pertama sebagai `CGImage`. Di simulator (`VNDocumentCameraViewController.isSupported == false`), tombol kamera disembunyikan dan PhotosPicker tetap ada.
-- [ ] **Step 2:** `ReviewView` menampilkan foto di atas dan isian di bawah: toko, tanggal (`DatePicker`), total, biaya admin bila ada, dan kategori (`Picker` dari `Categorizer.all`). Isian dengan alasan ragu diberi tanda dan keterangan:
+- [x] **Step 1:** `DocumentScannerView` membungkus `VNDocumentCameraViewController` dan mengembalikan halaman pertama sebagai `CGImage`. Di simulator (`VNDocumentCameraViewController.isSupported == false`), tombol kamera disembunyikan dan PhotosPicker tetap ada.
+- [x] **Step 2:** `ReviewView` menampilkan foto di atas dan isian di bawah: toko, tanggal (`DatePicker`), total, biaya admin bila ada, dan kategori (`Picker` dari `Categorizer.all`). Isian dengan alasan ragu diberi tanda dan keterangan:
   - `totalMissing`: "Total tidak terbaca"
   - `totalAmbiguous`: "Ada beberapa total: Rp20.000, Rp22.000"
   - `dateMissing`: "Tanggal tidak terbaca"
@@ -584,13 +584,13 @@ enum CaptureResult {
   - `unknownScreenshotSource`: "Aplikasi pembayaran tidak dikenali"
 
   Tombol **Simpan** menolak total kosong dengan pesan "Isi total dulu". Kategori yang diubah pengguna disimpan ke `MerchantCategory`.
-- [ ] **Step 3:** `SavedToast` menampilkan "Tersimpan: {toko} {Rp}" dengan tombol **Ubah** yang membuka Detail. Toast hilang setelah 4 detik.
-- [ ] **Step 4:** Penanganan hasil lain:
+- [x] **Step 3:** `SavedToast` menampilkan "Tersimpan: {toko} {Rp}" dengan tombol **Ubah** yang membuka Detail. Toast hilang setelah 4 detik.
+- [x] **Step 4:** Penanganan hasil lain:
   - `.duplicate`: dialog "Transaksi yang sama sudah ada. Tetap simpan?" dengan pilihan **Simpan** atau **Batal**.
   - `.rejected`: pesan "Ini uang masuk atau top-up, jadi tidak dicatat sebagai pengeluaran."
   - Gagal OCR: pesan "Teks tidak terbaca. Coba foto ulang dengan cahaya lebih terang."
 - [ ] **Step 5:** Verifikasi manual di simulator: pilih screenshot GoPay dari Photos (seret gambar ke simulator), lalu pastikan toast muncul. Verifikasi di iPhone asli untuk kamera. Catat hasilnya di deskripsi commit.
-- [ ] **Step 6:** Commit `feat(app): capture and review screens`.
+- [x] **Step 6:** Commit `feat(app): capture and review screens`.
 
 ---
 
@@ -602,11 +602,11 @@ enum CaptureResult {
 **Interfaces:**
 - Consumes: `Transaction`, `monthlySummary`, `Rupiah.format`, `CaptureCoordinator`.
 
-- [ ] **Step 1:** `HomeView` menampilkan total bulan berjalan (jumlah `spent`), daftar transaksi terbaru dikelompokkan per tanggal, tombol utama **Foto struk**, tombol **Pilih screenshot** (PhotosPicker), dan tautan ke Rekap. Kalau kosong, tampilkan "Belum ada catatan. Foto struk pertamamu."
-- [ ] **Step 2:** `DetailView` menampilkan foto asli (ketuk untuk perbesar) dan isian yang bisa diubah dengan aturan simpan yang sama seperti `ReviewView`, plus tombol **Hapus** dengan konfirmasi.
+- [x] **Step 1:** `HomeView` menampilkan total bulan berjalan (jumlah `spent`), daftar transaksi terbaru dikelompokkan per tanggal, tombol utama **Foto struk**, tombol **Pilih screenshot** (PhotosPicker), dan tautan ke Rekap. Kalau kosong, tampilkan "Belum ada catatan. Foto struk pertamamu."
+- [x] **Step 2:** `DetailView` menampilkan foto asli (ketuk untuk perbesar) dan isian yang bisa diubah dengan aturan simpan yang sama seperti `ReviewView`, plus tombol **Hapus** dengan konfirmasi.
   - Mengubah kategori memperbarui `MerchantCategory`.
   - Di build `DEBUG`, ada tombol **Ekspor teks OCR** yang membagikan `.txt` berisi baris OCR asli untuk dijadikan fixture (Task 8). Isinya diambil dari `Transaction.ocrLines`.
-- [ ] **Step 3:** `SummaryView` punya pemilih bulan, total bulan itu, dan daftar per kategori memakai `monthlySummary` beserta batang persentase sederhana.
+- [x] **Step 3:** `SummaryView` punya pemilih bulan, total bulan itu, dan daftar per kategori memakai `monthlySummary` beserta batang persentase sederhana.
 - [ ] **Step 4:** Verifikasi manual alur penuh: foto, simpan, ubah, rekap, lalu hapus. Commit `feat(app): home, detail, summary`.
 
 ---
