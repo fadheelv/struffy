@@ -392,7 +392,7 @@ func testUnknownSourceFallsBackAndNeedsReview() {
   - `public struct Categorizer { public static let all: [String]; public init(memory: [String: String]); public func category(for merchant: String) -> String; public static func key(for merchant: String) -> String }`
   - `public enum DuplicateCheck { public static func isDuplicate(_ f: ReceiptFields, among existing: [ReceiptFields]) -> Bool }`
 
-- [ ] **Step 1: Tulis test yang gagal.**
+- [x] **Step 1: Tulis test yang gagal.**
 
 ```swift
 func testKeywords() {
@@ -417,14 +417,14 @@ func testDuplicate() {
 }
 ```
 
-- [ ] **Step 2:** Jalankan `--filter CategorizerTests`. Expected: FAIL.
-- [ ] **Step 3: Implementasi.**
+- [x] **Step 2:** Jalankan `--filter CategorizerTests`. Expected: FAIL.
+- [x] **Step 3: Implementasi.**
   - `all` berisi `["Makan & Minum", "Belanja Harian", "Transportasi", "Tagihan", "Lainnya"]`.
   - `key` = lowercase, trim, spasi ganda diringkas.
   - Kata kunci dicocokkan per kata utuh, tidak peka huruf besar (keputusan pengembang, bisa ditambah): Belanja Harian `indomaret|alfamart|alfamidi|superindo|hypermart|lotte mart`; Makan & Minum `kopi|cafe|coffee|resto|warung|bakso|mcd|kfc|starbucks|kenangan|janji jiwa`; Transportasi `spbu|pertamina|shell|grab|gojek|krl|mrt|parkir|tol`; Tagihan `pln|pdam|indihome|telkomsel|bpjs`.
   - Duplikat kalau `key(merchant)`, tanggal, dan total sama persis.
-- [ ] **Step 4:** Jalankan test. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(receiptkit): categorizer and duplicate check`.
+- [x] **Step 4:** Jalankan test. Expected: PASS.
+- [x] **Step 5:** Commit `feat(receiptkit): categorizer and duplicate check`.
 
 ---
 
