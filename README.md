@@ -2,7 +2,7 @@
 
 Foto struk kertas atau bagikan screenshot bukti bayar, dan Struffy mencatatnya sebagai pengeluaran. Semua dibaca di iPhone, tanpa server.
 
-![Demo: pilih screenshot, cek hasil yang ragu, lalu rekap bulanan](docs/media/demo.gif)
+![Demo: cek hasil yang ragu, simpan, lalu lihat rekap bulanan](docs/media/demo.gif)
 
 ## Masalahnya
 
@@ -49,6 +49,18 @@ Pemisahan ini membuat bagian yang paling sering salah, yaitu memahami teks, bisa
 - Huruf Kiril yang mirip huruf Latin (Vision kadang membaca "Kopi" sebagai "Кopi") diubah dulu.
 
 Share Extension punya batas memori yang jauh lebih kecil, jadi gambar dikecilkan ke 2048 piksel dulu. Hasil yang ragu tidak disimpan oleh extension. Hasilnya ditaruh sebagai draf di App Group, lalu dibuka di layar Cek hasil saat aplikasi aktif.
+
+## Desain
+
+Aplikasinya dibayangkan sebagai mesin struk di meja kasir, karena struk adalah benda yang sudah dikenal semua penggunanya.
+
+- **Satu bulan, satu struk.** Beranda mencetak pengeluaran di kertas yang keluar dari celah mesin. Bulan lama jadi sobekan sendiri di bawahnya.
+- **Kode batang belanja.** Setiap batang adalah satu transaksi: lebarnya nominal, warnanya kategori. Bentuknya berbeda setiap bulan, dan tetap data yang benar, bukan hiasan.
+- **Kertas kuning dan stabilo untuk hasil ragu.** Seperti salinan nota, hasil yang belum tercatat tampil di kertas kuning, dan hanya isian yang ragu yang distabilo. Kertasnya jadi putih setelah disimpan.
+- **Tanpa aset atau font tambahan.** Gerigi kertas, kode batang, dan celah mesin digambar dengan `Shape` dan `Canvas`. Angka besarnya SF Pro versi rapat.
+- **Aksesibel.** Warna kategori dicek untuk buta warna di mode terang dan gelap dan selalu ditemani ikon atau nama. Teks mengikuti Dynamic Type, dan animasi cetak dilewati kalau Reduce Motion aktif.
+
+Untuk melihatnya dengan data contoh yang tidak menyentuh database, jalankan build Debug dengan argumen `-contoh` (tambah `-ragu`, `-kosong`, atau `-tersimpan` untuk keadaan lain).
 
 ## Akurasi
 

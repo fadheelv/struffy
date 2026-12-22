@@ -7,7 +7,7 @@ Centang dari atas ke bawah. Langkah yang butuh akun atau keputusan pemilik ditan
 - [ ] **(pemilik)** Akun Apple Developer Program berbayar aktif (USD 99 per tahun). TestFlight tidak bisa dipakai dengan akun gratis.
 - [ ] **(pemilik)** Ganti bundle id kalau perlu. Sekarang `com.fadhil.struffy`, `com.fadhil.struffy.share`, dan App Group `group.com.fadhil.struffy`. Ketiganya harus didaftarkan di Certificates, Identifiers & Profiles dengan nama yang sama.
 - [ ] Aktifkan App Group yang sama di kedua App ID (aplikasi dan Share Extension). Tanpa ini, extension menyimpan ke tempat yang tidak dibaca aplikasi.
-- [ ] Ikon aplikasi 1024×1024 piksel di `Struffy/Assets.xcassets/AppIcon.appiconset`. Belum ada, jadi App Store Connect akan menolak build.
+- [x] Ikon aplikasi 1024×1024 piksel di `Struffy/Assets.xcassets/AppIcon.appiconset`.
 - [ ] Isi `DEVELOPMENT_TEAM` di `project.yml` dengan Team ID, lalu jalankan `xcodegen generate`.
 - [ ] Naikkan `CURRENT_PROJECT_VERSION` setiap upload. Aplikasi dan extension harus punya nomor yang sama.
 - [ ] Coba di iPhone asli: foto struk, pilih screenshot, dan bagikan screenshot dari Photos.
