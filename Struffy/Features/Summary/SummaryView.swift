@@ -16,7 +16,10 @@ struct SummaryView: View {
                     Text(month.monthTitle).font(.headline).frame(maxWidth: .infinity)
                     step(1, "chevron.right", "Bulan berikutnya").disabled(isCurrentMonth)
                 }
-                LabeledContent("Total") { Text(Rupiah.format(total)).monospacedDigit().bold() }
+                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                LabeledContent("Total") {
+                    Text(Rupiah.format(total)).monospacedDigit().bold().foregroundStyle(.primary)
+                }
             }
             Section("Per kategori") {
                 if rows.isEmpty { Text("Belum ada pengeluaran di bulan ini.").foregroundStyle(.secondary) }

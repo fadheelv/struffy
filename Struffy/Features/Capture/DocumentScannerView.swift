@@ -3,7 +3,15 @@ import VisionKit
 
 /// Pemindai dokumen bawaan iOS: memotong dan meluruskan struk otomatis.
 struct DocumentScannerView: UIViewControllerRepresentable {
-    static var isSupported: Bool { VNDocumentCameraViewController.isSupported }
+    /// Di simulator VisionKit dan UIImagePickerController sama-sama mengaku ada kamera,
+    /// tapi pemindainya gagal dengan "Tidak dapat mengambil media". Jadi simulator dikecualikan langsung.
+    static var isSupported: Bool {
+        #if targetEnvironment(simulator)
+        false
+        #else
+        VNDocumentCameraViewController.isSupported
+        #endif
+    }
 
     /// Halaman pertama, atau `nil` kalau dibatalkan atau gagal.
     let onFinish: (CGImage?) -> Void

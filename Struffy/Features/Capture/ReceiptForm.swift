@@ -67,7 +67,6 @@ struct ReceiptForm: View {
             .keyboardType(.numberPad)
             .multilineTextAlignment(.trailing)
             .monospacedDigit()
-            .accessibilityLabel(title)
         }
     }
 }
