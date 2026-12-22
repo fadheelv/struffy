@@ -1,0 +1,12 @@
+# Xcode (proyek dibuat ulang dengan `xcodegen generate`)
+*.xcodeproj
+DerivedData
+xcuserdata
+
+# SwiftPM
+.build
+.swiftpm
+
+# Lain-lain
+.DS_Store
+.superpowers
