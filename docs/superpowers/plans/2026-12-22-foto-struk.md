@@ -161,7 +161,7 @@ Struct `public` di Swift tidak mendapat initializer memberwise yang `public`, ja
   - `parse` mengembalikan nominal pertama dalam string, atau `nil` kalau tidak ada angka.
   - `isAmountOnly` benar kalau baris hanya berisi nominal, dengan atau tanpa `Rp`. Dipakai saat angka ada di baris setelah label.
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 ```swift
 func testFormats() {
@@ -184,10 +184,10 @@ func testAmountOnly() {
 }
 ```
 
-- [ ] **Step 2:** `swift test --package-path ReceiptKit --filter RupiahParserTests`. Expected: FAIL.
-- [ ] **Step 3: Implementasi.** Ambil token angka pertama yang cocok dengan `\d[\d.,]*\d|\d`. Kalau token diakhiri pemisah (`.` atau `,`) yang diikuti tepat 2 digit, buang bagian itu karena itu desimal. Pemisah lain yang diikuti 3 digit dianggap pemisah ribuan dan dibuang. Sisanya di-parse sebagai `Int`. `isAmountOnly` cocok dengan `^(rp\.?)?\s*\d[\d.,]*$` setelah di-trim, tidak peka huruf besar.
-- [ ] **Step 4:** Jalankan test yang sama. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(receiptkit): parse rupiah amounts`.
+- [x] **Step 2:** `swift test --package-path ReceiptKit --filter RupiahParserTests`. Expected: FAIL.
+- [x] **Step 3: Implementasi.** Ambil token angka pertama yang cocok dengan `\d[\d.,]*\d|\d`. Kalau token diakhiri pemisah (`.` atau `,`) yang diikuti tepat 2 digit, buang bagian itu karena itu desimal. Pemisah lain yang diikuti 3 digit dianggap pemisah ribuan dan dibuang. Sisanya di-parse sebagai `Int`. `isAmountOnly` cocok dengan `^(rp\.?)?\s*\d[\d.,]*$` setelah di-trim, tidak peka huruf besar.
+- [x] **Step 4:** Jalankan test yang sama. Expected: PASS.
+- [x] **Step 5:** Commit `feat(receiptkit): parse rupiah amounts`.
 
 ---
 
