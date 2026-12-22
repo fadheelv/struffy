@@ -553,16 +553,16 @@ enum CaptureResult {
 }
 ```
 
-- [ ] **Step 1: Tulis test yang gagal** dengan `FakeRecognizer` (mengembalikan baris tetap) dan container in-memory:
+- [x] **Step 1: Tulis test yang gagal** dengan `FakeRecognizer` (mengembalikan baris tetap) dan container in-memory:
   - Struk yakin menghasilkan `.saved`, 1 transaksi tersimpan dengan kategori dari `Categorizer`.
   - Total ambigu menghasilkan `.review` dan 0 transaksi tersimpan.
   - Struk yang sama diproses dua kali: pertama `.saved`, kedua `.duplicate`, dan tetap 1 transaksi.
   - Screenshot top-up menghasilkan `.rejected(.incomingMoney)`. Foto tidak disimpan.
   - `save` dengan `total == nil` melempar error dan tidak menyimpan apa pun (constraint global).
-- [ ] **Step 2:** Jalankan `xcodebuild test`. Expected: FAIL.
-- [ ] **Step 3: Implementasi.** OCR, lalu parse. Kalau ditolak, langsung kembalikan tanpa menyimpan foto. Kalau tidak, simpan foto, ambil memori kategori dari `MerchantCategory`, cek duplikat terhadap transaksi di tanggal yang sama, lalu simpan hanya kalau `.confident` dan bukan duplikat.
-- [ ] **Step 4:** Jalankan test. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(app): capture coordinator`.
+- [x] **Step 2:** Jalankan `xcodebuild test`. Expected: FAIL.
+- [x] **Step 3: Implementasi.** OCR, lalu parse. Kalau ditolak, langsung kembalikan tanpa menyimpan foto. Kalau tidak, simpan foto, ambil memori kategori dari `MerchantCategory`, cek duplikat terhadap transaksi di tanggal yang sama, lalu simpan hanya kalau `.confident` dan bukan duplikat.
+- [x] **Step 4:** Jalankan test. Expected: PASS.
+- [x] **Step 5:** Commit `feat(app): capture coordinator`.
 
 ---
 
