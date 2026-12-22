@@ -1,5 +1,6 @@
 name: Struffy
 options:
+  developmentLanguage: id
   bundleIdPrefix: com.fadhil
   deploymentTarget:
     iOS: "17.0"

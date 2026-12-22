@@ -20,7 +20,7 @@ enum CaptureError: Error, Equatable {
 final class CaptureCoordinator {
     private let context: ModelContext
     private let recognizer: TextRecognizing
-    private let today: () -> Date
+    let today: () -> Date
 
     init(context: ModelContext, recognizer: TextRecognizing, today: @escaping () -> Date = Date.init) {
         self.context = context
@@ -77,6 +77,40 @@ final class CaptureCoordinator {
         return transaction
     }
 
+    /// Mengubah transaksi dengan aturan simpan yang sama seperti `save`.
+    func update(_ transaction: Transaction, with fields: ReceiptFields, category: String) throws {
+        guard let total = fields.total, total > 0 else { throw CaptureError.totalMissing }
+        guard let date = fields.date.flatMap(Calendar.jakarta.date(from:)) else { throw CaptureError.dateMissing }
+        transaction.merchant = fields.merchant
+        transaction.date = date
+        transaction.total = total
+        transaction.adminFee = fields.adminFee
+        transaction.category = category
+        try context.save()
+    }
+
+    func delete(_ transaction: Transaction) throws {
+        let photo = transaction.photoFilename
+        context.delete(transaction)
+        try context.save()
+        if let photo { PhotoStore.delete(photo) }
+    }
+
+    /// Mengingat koreksi kategori untuk toko yang sama.
+    func remember(_ category: String, for merchant: String) throws {
+        // Semua struk tanpa nama akan ikut berubah kalau ini diingat.
+        guard merchant != ReceiptDraft.unnamedMerchant else { return }
+        let key = Categorizer.key(for: merchant)
+        let existing = try context.fetch(
+            FetchDescriptor<MerchantCategory>(predicate: #Predicate { $0.merchantKey == key })).first
+        if let existing {
+            existing.category = category
+        } else {
+            context.insert(MerchantCategory(merchantKey: key, category: category))
+        }
+        try context.save()
+    }
+
     private func category(for merchant: String) throws -> String {
         let key = Categorizer.key(for: merchant)
         let remembered = try context.fetch(
@@ -85,7 +119,7 @@ final class CaptureCoordinator {
             .category(for: merchant)
     }
 
-    private func isDuplicate(_ fields: ReceiptFields) throws -> Bool {
+    func isDuplicate(_ fields: ReceiptFields) throws -> Bool {
         guard let day = fields.date, let date = Calendar.jakarta.date(from: day) else { return false }
         let sameDay = try context.fetch(FetchDescriptor<Transaction>(predicate: #Predicate { $0.date == date }))
         let existing = sameDay.map {
