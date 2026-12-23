@@ -91,9 +91,12 @@ struct HomeView: View {
             }
             .ignoresSafeArea()
         }
-        .sheet(item: Binding(get: { model.review }, set: { _ in })) { ReviewView(pending: $0, model: model) }
+        .sheet(item: Binding(get: { model.review }, set: { _ in })) {
+            // Tanpa id, SwiftUI memakai ulang isian struk sebelumnya untuk struk berikutnya.
+            ReviewView(pending: $0, model: model).id($0.id)
+        }
         .onChange(of: model.canContinue) { _, canContinue in
-            guard canContinue, model.pageNumber > 0, !model.isReading else { return }
+            guard canContinue, !model.isReading else { return }
             Task {
                 // Layar Cek hasil atau pesan sebelumnya ditutup dulu.
                 try? await Task.sleep(for: .milliseconds(500))
@@ -104,13 +107,6 @@ struct HomeView: View {
             guard let item else { return }
             pickedItem = nil
             Task { await readScreenshot(item) }
-        }
-        .alert(
-            "Transaksi yang sama sudah ada. Tetap simpan?",
-            isPresented: Binding(get: { model.duplicate != nil }, set: { _ in })
-        ) {
-            Button("Simpan", action: model.saveDuplicate)
-            Button("Batal", role: .cancel, action: model.discardDuplicate)
         }
         .alert(
             model.message ?? "",

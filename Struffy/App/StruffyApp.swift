@@ -16,8 +16,9 @@ struct StruffyApp: App {
         do {
             let container = try Self.makeContainer()
             self.container = container
-            let model = CaptureModel(coordinator: CaptureCoordinator(
-                context: container.mainContext, recognizer: VisionTextRecognizer()))
+            let model = CaptureModel(
+                coordinator: CaptureCoordinator(context: container.mainContext, recognizer: VisionTextRecognizer()),
+                drafts: Self.drafts)
             #if DEBUG
             if DemoData.isEnabled { DemoData.apply(to: model, in: container) }
             #endif
@@ -26,6 +27,13 @@ struct StruffyApp: App {
             Logger(subsystem: "com.fadhil.struffy", category: "storage").error("\(error)")
             container = nil
         }
+    }
+
+    private static var drafts: PendingStore {
+        #if DEBUG
+        if DemoData.isEnabled { return DemoData.drafts }
+        #endif
+        return .shared
     }
 
     private static func makeContainer() throws -> ModelContainer {

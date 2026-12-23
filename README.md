@@ -6,7 +6,7 @@ Foto struk kertas atau bagikan screenshot bukti bayar, dan Struffy mencatatnya s
 
 ## Masalahnya
 
-Mencatat pengeluaran itu membosankan, jadi kebanyakan orang berhenti setelah seminggu. Padahal buktinya sudah ada: struk kertas di dompet dan screenshot "Pembayaran berhasil" di galeri. Struffy membaca keduanya. Kalau hasilnya yakin, transaksi langsung tersimpan tanpa satu ketukan pun. Kalau ragu, Struffy bertanya dulu, dan tidak pernah menyimpan angka tebakan diam-diam.
+Mencatat pengeluaran itu membosankan, jadi kebanyakan orang berhenti setelah seminggu. Padahal buktinya sudah ada: struk kertas di dompet dan screenshot "Pembayaran berhasil" di galeri. Struffy membaca keduanya dan mengisi toko, tanggal, total, serta kategorinya. Pengguna tinggal mengecek dan menekan Simpan. Yang ragu ditandai, dan angka tebakan tidak pernah disimpan diam-diam.
 
 ## Kenapa semua diproses di perangkat
 
@@ -16,11 +16,11 @@ Mencatat pengeluaran itu membosankan, jadi kebanyakan orang berhenti setelah sem
 
 ## Cara menangani hasil ragu
 
-Kesalahan yang paling berbahaya adalah hasil yang **yakin tapi salah**, karena langsung tersimpan tanpa dilihat pengguna. Jadi aturannya condong ke bertanya:
+Kesalahan yang paling berbahaya adalah hasil yang **yakin tapi salah**, karena mudah terlewat. Jadi semua hasil di aplikasi lewat layar Cek hasil, dan aturannya condong ke menandai ragu. Share Extension masih menyimpan sendiri kalau hasilnya jelas, supaya pengguna tidak perlu pindah aplikasi:
 
 | Keadaan | Yang dilakukan |
 | --- | --- |
-| Total, tanggal, dan sumber jelas | Langsung disimpan, lalu muncul notifikasi "Tersimpan" dengan tombol Ubah |
+| Total, tanggal, dan sumber jelas | Layar Cek hasil dengan semua isian terisi, tinggal pilih kategori dan Simpan. Dari Share Extension langsung disimpan |
 | Ada beberapa kandidat total (misalnya Total dan Grand Total berbeda) | Layar Cek hasil, kandidatnya bisa diketuk |
 | Total terpotong, tidak terbaca, atau ada angka lebih besar di bawah baris total | Total dikosongkan, pengguna mengisi sendiri |
 | Tanggal tidak terbaca atau di masa depan | Pengguna memilih tanggal |
@@ -59,7 +59,7 @@ Aplikasinya dibayangkan sebagai mesin struk di meja kasir, karena struk adalah b
 - **Kode batangnya bisa dipindai.** Tahan dan geser jari: sinar merah menyorot satu transaksi, lalu nama toko dan nominalnya muncul di angka besar. Posisi batang dihitung di `BarcodeLayout` yang punya unit test, dan dipakai untuk menggambar sekaligus mencari batang di bawah jari. Gesture-nya memakai `UILongPressGestureRecognizer`, karena versi SwiftUI menahan guliran layar di iOS 17.
 - **Maskotnya adalah lampu status.** Struffy, struk kecil di badan mesin, melirik ke kanan dan kiri selama gambar dibaca, melompat setelah tersimpan, dan mengikuti jari saat kode batang dipindai. Digambar dengan `Shape`, jadi tajam di semua ukuran tanpa file gambar.
 - **Pembukaan tanpa layar kosong.** Layar pembuka sistem sudah berisi maskot, dan bingkai pertama `OpeningView` sama persis dengannya. Mesinnya lalu naik jadi bagian atas Beranda dan struknya tercetak. Tidak ada indikator loading, karena data lokal memang tidak perlu ditunggu. Dengan Reduce Motion, semuanya diganti pudar singkat.
-- **Banyak struk sekaligus.** Tiap foto dari pemindai dianggap satu struk. Semuanya dibaca dulu tanpa menyela, yang meragukan ditanyakan di akhir, lalu ada ringkasan seperti "3 dari 4 struk", jadi tidak ada foto yang hilang diam-diam.
+- **Banyak struk sekaligus.** Tiap foto dari pemindai dianggap satu struk. Semuanya dibaca dulu tanpa menyela, dicek satu per satu, lalu ada ringkasan seperti "3 dari 4 struk", jadi tidak ada foto yang hilang diam-diam.
 - **Simpan terasa selesai.** Struk baru keluar baris demi baris, lalu dicap "Tersimpan" dengan getaran.
 - **Kertas kuning dan stabilo untuk hasil ragu.** Seperti salinan nota, hasil yang belum tercatat tampil di kertas kuning, dan hanya isian yang ragu yang distabilo. Kertasnya jadi putih setelah disimpan.
 - **Biru di atas, kertas putih di tengah.** Latar biru bergradasi ke hampir putih, supaya struk dan tombol jadi yang paling jelas. Kuning hanya dipakai untuk hal yang perlu dicek, jadi artinya tidak pernah rancu. Semua warna ada di `Theme.swift`.

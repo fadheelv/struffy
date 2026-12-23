@@ -15,7 +15,8 @@ enum CaptureError: Error, Equatable {
     case noText, totalMissing, dateMissing
 }
 
-/// Dari gambar ke transaksi: OCR, baca aturan, lalu simpan hanya kalau yakin dan bukan duplikat.
+/// Dari gambar ke transaksi: OCR, baca aturan, lalu dicek pengguna.
+/// Hanya Share Extension yang menyimpan sendiri, itu pun kalau hasilnya yakin dan bukan duplikat.
 @MainActor
 final class CaptureCoordinator {
     private let context: ModelContext
@@ -28,7 +29,8 @@ final class CaptureCoordinator {
         self.today = today
     }
 
-    func process(_ image: CGImage, kind: InputKind) async throws -> CaptureResult {
+    /// Dengan `autoSave: false`, hasil yang yakin pun dikembalikan sebagai `.review` tanpa alasan ragu.
+    func process(_ image: CGImage, kind: InputKind, autoSave: Bool = true) async throws -> CaptureResult {
         let lines = try await recognizer.lines(in: image)
         guard !lines.isEmpty else { throw CaptureError.noText }
 
@@ -48,6 +50,9 @@ final class CaptureCoordinator {
             }
             if try isDuplicate(fields) {
                 return .duplicate(fields, photoFilename: photo, category: category, ocrLines: lines)
+            }
+            guard autoSave else {
+                return .review(fields, [], photoFilename: photo, category: category, ocrLines: lines)
             }
             return .saved(try save(fields, category: category, photoFilename: photo, ocrLines: lines))
         } catch {

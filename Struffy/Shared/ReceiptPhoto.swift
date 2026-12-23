@@ -3,6 +3,7 @@ import SwiftUI
 /// Foto struk yang bisa diketuk untuk dilihat besar.
 struct ReceiptPhoto: View {
     let filename: String
+    var maxHeight: CGFloat = 220
     @State private var image: UIImage?
     @State private var isZoomed = false
 
@@ -23,7 +24,7 @@ struct ReceiptPhoto: View {
                                 // Setengah di luar foto, supaya tidak menutupi angka di struknya.
                                 .offset(x: 12, y: -12)
                         }
-                        .frame(maxHeight: 220)
+                        .frame(maxHeight: maxHeight)
                         .shadow(color: .black.opacity(0.25), radius: 10, y: 5)
                         .frame(maxWidth: .infinity)
                 }

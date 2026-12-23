@@ -15,8 +15,9 @@ private struct PreviewScreen<Content: View>: View {
         let container = try! DemoData.container(isEmpty: isEmpty)
         self.container = container
         self.content = content
-        model = CaptureModel(coordinator: CaptureCoordinator(
-            context: container.mainContext, recognizer: VisionTextRecognizer()))
+        model = CaptureModel(
+            coordinator: CaptureCoordinator(context: container.mainContext, recognizer: VisionTextRecognizer()),
+            drafts: DemoData.drafts)
     }
 
     var body: some View {

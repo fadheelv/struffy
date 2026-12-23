@@ -24,13 +24,13 @@ Dipilih **A**. Konsekuensinya, versi 1 belum menjangkau pengguna Android. Input 
 
 ## Alur dan layar
 
-Struk yang terbaca jelas langsung tersimpan. Hanya hasil yang meragukan yang minta dicek pengguna.
+Setiap struk yang dibaca di aplikasi dicek pengguna sebelum disimpan (diubah 23 Desember 2026 atas permintaan pemilik; sebelumnya hasil yang jelas langsung tersimpan). Share Extension tetap langsung menyimpan hasil yang jelas.
 
 1. Pengguna menekan **Foto struk**, memilih screenshot dari galeri, atau membagikan screenshot dari aplikasi pembayaran.
 2. Untuk foto, kamera memotong dan meluruskan struk secara otomatis. Screenshot langsung dibaca.
 3. Aplikasi membaca nama toko, tanggal, dan total.
-4. Kalau yakin, data disimpan dan muncul notifikasi singkat dengan tombol **Ubah**.
-5. Kalau ragu, layar **Cek hasil** terbuka dengan foto di samping isian.
+4. Layar **Cek hasil** terbuka dengan foto dan isian yang sudah terisi. Isian yang ragu ditandai.
+5. Setelah **Simpan**, muncul notifikasi singkat dengan tombol **Ubah**.
 
 | Layar | Isi |
 | --- | --- |

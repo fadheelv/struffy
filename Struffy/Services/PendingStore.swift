@@ -2,7 +2,7 @@ import Foundation
 import OSLog
 import ReceiptKit
 
-/// Hasil dari Share Extension yang perlu dicek pengguna di aplikasi.
+/// Hasil baca yang belum dicek pengguna, dari Share Extension maupun dari aplikasi.
 struct PendingDraft: Codable, Equatable, Identifiable {
     var id = UUID()
     var fields: ReceiptFields
@@ -27,7 +27,7 @@ struct PendingStore {
     }
 
     /// Draf paling lama lebih dulu. File yang tidak bisa dibaca dihapus supaya tidak macet di situ.
-    func first() -> PendingDraft? {
+    func all() -> [PendingDraft] {
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         var drafts: [PendingDraft] = []
         for file in files where file.pathExtension == "json" {
@@ -38,8 +38,10 @@ struct PendingStore {
                 try? FileManager.default.removeItem(at: file)
             }
         }
-        return drafts.min { $0.createdAt < $1.createdAt }
+        return drafts.sorted { $0.createdAt < $1.createdAt }
     }
+
+    func first() -> PendingDraft? { all().first }
 
     func remove(_ id: UUID) { try? FileManager.default.removeItem(at: url(for: id)) }
 

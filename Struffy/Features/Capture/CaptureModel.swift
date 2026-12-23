@@ -14,10 +14,20 @@ final class CaptureModel {
         let photoFilename: String
         let category: String
         let ocrLines: [String]
-        /// Ada kalau hasil ini datang dari Share Extension.
-        var draftID: UUID?
-        /// Draf dari Share Extension yang mirip transaksi yang sudah ada. Ditandai supaya pengguna tahu alasannya.
-        var isDuplicate = false
+        /// Draf di penyimpanan, dihapus setelah hasil ini disimpan atau dibatalkan.
+        let draftID: UUID
+        /// Mirip transaksi yang sudah ada. Ditandai supaya pengguna tahu.
+        let isDuplicate: Bool
+
+        init(_ draft: PendingDraft) {
+            fields = draft.fields
+            reasons = draft.reasons
+            photoFilename = draft.photoFilename
+            category = draft.category
+            ocrLines = draft.ocrLines
+            draftID = draft.id
+            isDuplicate = draft.isDuplicate
+        }
     }
 
     /// Satu halaman hasil pindai. Gambarnya baru dibuka saat gilirannya, supaya banyak halaman tidak memenuhi memori.
@@ -29,13 +39,12 @@ final class CaptureModel {
         let spent: Int
     }
 
-    private enum Question { case review(Pending), duplicate(Pending), message(String) }
+    private enum Question { case review(Pending), message(String) }
 
     enum ReviewOutcome { case saved, duplicate }
 
     private(set) var isReading = false
     private(set) var review: Pending?
-    private(set) var duplicate: Pending?
     var message: String? { didSet { if message == nil { finishIfDone() } } }
     /// Ada kalau `toast` merangkum beberapa foto sekaligus.
     private(set) var batch: Batch?
@@ -44,6 +53,9 @@ final class CaptureModel {
     private var pages: [Page] = []
     private(set) var pageNumber = 0
     private(set) var pageCount = 0
+    /// Posisi struk yang sedang dicek, kalau ada beberapa.
+    private(set) var reviewNumber = 0
+    private(set) var reviewCount = 0
     /// Hasil yang perlu dijawab pengguna, ditunda sampai semua halaman terbaca.
     private var questions: [Question] = []
     @ObservationIgnored private var saved: [Transaction] = []
@@ -57,19 +69,20 @@ final class CaptureModel {
         self.drafts = drafts
     }
 
-    /// Membuka draf pertama dari Share Extension di layar Cek hasil, kalau layar sedang kosong.
+    /// Membuka draf yang belum dicek satu per satu, kalau layar sedang kosong. Draf datang dari Share Extension,
+    /// atau dari aplikasi yang tertutup sebelum semua struk dicek.
     func openSharedDraft() {
-        guard review == nil, duplicate == nil, !isBusy, let draft = drafts.first() else { return }
-        review = Pending(fields: draft.fields, reasons: draft.reasons, photoFilename: draft.photoFilename,
-                         category: draft.category, ocrLines: draft.ocrLines, draftID: draft.id,
-                         isDuplicate: draft.isDuplicate)
+        guard !isBusy, !isAsking else { return }
+        questions = drafts.all().map { .review(Pending($0)) }
+        reviewCount = questions.count
+        askNext()
     }
 
-    var isBusy: Bool { isReading || pageCount > 0 }
+    var isBusy: Bool { isReading || pageCount > 0 || !questions.isEmpty }
     /// Masih ada halaman atau pertanyaan, dan tidak ada yang sedang ditampilkan.
     var canContinue: Bool { !(pages.isEmpty && questions.isEmpty) && !isReading && !isAsking }
     var waitingCount: Int { questions.count }
-    private var isAsking: Bool { review != nil || duplicate != nil || message != nil }
+    private var isAsking: Bool { review != nil || message != nil }
 
     func scan(_ new: [Page]) {
         pages += new
@@ -84,55 +97,63 @@ final class CaptureModel {
         while !pages.isEmpty {
             let page = pages.removeFirst()
             pageNumber += 1
-            var result = Question.message(CaptureMessage.failed)
-            if let image = page() {
-                guard let question = await read(image, kind: .camera) else { continue }
-                result = question
-            }
+            let result = if let image = page() { await read(image, kind: .camera) } else { Question.message(CaptureMessage.failed) }
             if case .message(let text) = result {
                 failures.append(pageCount > 1 ? "Foto \(pageNumber): \(text)" : text)
             } else {
                 questions.append(result)
+                reviewCount += 1
             }
         }
         if !failures.isEmpty { questions.insert(.message(failures.joined(separator: "\n")), at: 0) }
-        if !questions.isEmpty { ask(questions.removeFirst()) }
+        askNext()
         finishIfDone()
     }
 
     func capture(_ image: CGImage, kind: InputKind) async {
         guard !isBusy else { return }
-        if let question = await read(image, kind: kind) { ask(question) }
+        questions = [await read(image, kind: kind)]
+        askNext()
     }
 
-    /// `nil` kalau langsung tersimpan.
-    private func read(_ image: CGImage, kind: InputKind) async -> Question? {
+    private func read(_ image: CGImage, kind: InputKind) async -> Question {
         isReading = true
         defer { isReading = false }
         do {
-            switch try await coordinator.process(image, kind: kind) {
-            case .saved(let transaction):
-                didSave(transaction)
-                return nil
+            switch try await coordinator.process(image, kind: kind, autoSave: false) {
             case .review(let fields, let reasons, let photo, let category, let lines):
-                return .review(Pending(fields: fields, reasons: reasons, photoFilename: photo, category: category, ocrLines: lines))
+                return keep(PendingDraft(fields: fields, reasons: reasons, photoFilename: photo, category: category,
+                                         ocrLines: lines, isDuplicate: false))
             case .duplicate(let fields, let photo, let category, let lines):
-                return .duplicate(Pending(fields: fields, reasons: [], photoFilename: photo, category: category, ocrLines: lines))
+                return keep(PendingDraft(fields: fields, reasons: [], photoFilename: photo, category: category,
+                                         ocrLines: lines, isDuplicate: true))
             case .rejected(.incomingMoney):
                 return .message(CaptureMessage.incomingMoney)
+            case .saved:
+                assertionFailure("autoSave: false tidak pernah menyimpan")
+                return .message(CaptureMessage.failed)
             }
         } catch CaptureError.noText {
             return .message(CaptureMessage.noText)
         } catch {
-            Logger(subsystem: "com.fadhil.struffy", category: "capture").error("\(error)")
+            log(error)
             return .message(CaptureMessage.failed)
         }
     }
 
-    private func ask(_ question: Question) {
-        switch question {
-        case .review(let pending): review = pending
-        case .duplicate(let pending): duplicate = pending
+    /// Ditulis ke penyimpanan dulu, supaya struk yang belum dicek tidak hilang kalau aplikasinya tertutup.
+    /// Kalau penulisannya gagal, struknya tetap bisa dicek sekarang.
+    private func keep(_ draft: PendingDraft) -> Question {
+        do { try drafts.save(draft) } catch { log(error) }
+        return .review(Pending(draft))
+    }
+
+    private func askNext() {
+        guard !isAsking, !questions.isEmpty else { return }
+        switch questions.removeFirst() {
+        case .review(let pending):
+            reviewNumber += 1
+            review = pending
         case .message(let text): message = text
         }
     }
@@ -148,13 +169,14 @@ final class CaptureModel {
 
     /// Menutup pemindaian dan merangkumnya, setelah semua halaman terbaca dan semua pertanyaan terjawab.
     private func finishIfDone() {
-        guard pageCount > 0, pages.isEmpty, questions.isEmpty, !isReading, !isAsking else { return }
+        guard pages.isEmpty, questions.isEmpty, !isReading, !isAsking else { return }
         if let last = saved.last {
             batch = Batch(saved: saved.count, count: pageCount, spent: saved.reduce(0) { $0 + $1.spent })
             toast = last
         }
         saved = []
         (pageNumber, pageCount) = (0, 0)
+        (reviewNumber, reviewCount) = (0, 0)
     }
 
     /// Melempar `CaptureError` kalau isian belum lengkap. Duplikat baru disimpan setelah pengguna setuju.
@@ -165,7 +187,7 @@ final class CaptureModel {
         let transaction = try coordinator.save(
             fields, category: draft.category, photoFilename: pending.photoFilename, ocrLines: pending.ocrLines)
         review = nil
-        if let id = pending.draftID { drafts.remove(id) }
+        drafts.remove(pending.draftID)
         didSave(transaction)
         finishIfDone()
         if draft.category != pending.category { try coordinator.remember(draft.category, for: fields.merchant) }
@@ -175,28 +197,9 @@ final class CaptureModel {
     func cancelReview() {
         if let review {
             PhotoStore.delete(review.photoFilename)
-            if let id = review.draftID { drafts.remove(id) }
+            drafts.remove(review.draftID)
         }
         review = nil
-        finishIfDone()
-    }
-
-    func saveDuplicate() {
-        guard let pending = duplicate else { return }
-        duplicate = nil
-        defer { finishIfDone() }
-        do {
-            didSave(try coordinator.save(
-                pending.fields, category: pending.category, photoFilename: pending.photoFilename, ocrLines: pending.ocrLines))
-        } catch {
-            PhotoStore.delete(pending.photoFilename)
-            fail("Transaksi tidak bisa disimpan. Coba lagi.", error)
-        }
-    }
-
-    func discardDuplicate() {
-        if let duplicate { PhotoStore.delete(duplicate.photoFilename) }
-        duplicate = nil
         finishIfDone()
     }
 
@@ -219,8 +222,7 @@ final class CaptureModel {
     func showDemo(_ transaction: Transaction) { toast = transaction }
     #endif
 
-    private func fail(_ text: String, _ error: Error) {
+    private func log(_ error: Error) {
         Logger(subsystem: "com.fadhil.struffy", category: "capture").error("\(error)")
-        message = text
     }
 }

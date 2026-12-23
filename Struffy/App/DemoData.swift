@@ -9,6 +9,9 @@ import UIKit
 enum DemoData {
     static var isEnabled: Bool { CommandLine.arguments.contains("-contoh") }
 
+    /// Draf demo dipisah dari penyimpanan asli, sama seperti transaksinya.
+    static let drafts = PendingStore(folder: .temporaryDirectory.appendingPathComponent("demo-\(UUID().uuidString)"))
+
     static func container(isEmpty: Bool = CommandLine.arguments.contains("-kosong")) throws -> ModelContainer {
         let container = try SharedStore.container(inMemory: true)
         guard !isEmpty else { return container }
@@ -62,10 +65,10 @@ enum DemoData {
 
     static func review() -> CaptureModel.Pending? {
         guard let photo = savePhoto() else { return nil }
-        return CaptureModel.Pending(
+        return CaptureModel.Pending(PendingDraft(
             fields: ReceiptFields(merchant: "Warung Bu Tini", date: nil, total: nil, adminFee: nil, source: .paperReceipt),
             reasons: [.totalAmbiguous([32_000, 35_200]), .dateMissing],
-            photoFilename: photo, category: "Makan & Minum", ocrLines: [])
+            photoFilename: photo, category: "Makan & Minum", ocrLines: [], isDuplicate: false))
     }
 
     /// Selalu file yang sama, supaya peluncuran berulang tidak menumpuk foto.

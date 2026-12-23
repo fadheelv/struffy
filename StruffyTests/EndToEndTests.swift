@@ -34,18 +34,19 @@ final class EndToEndTests: XCTestCase {
         return model
     }
 
-    func testGoPayScreenshotIsSaved() async throws {
+    func testGoPayScreenshotIsReadCompletely() async throws {
         let container = try SharedStore.container(inMemory: true)
         let model = try await capture([
             ("GoPay", ""), ("Pembayaran berhasil", ""), ("22 Des 2026, 14:03", ""), ("Merchant", "Kopi Kenangan"),
             ("Nominal", "Rp25.000"), ("Biaya admin", "Rp1.000"), ("Total bayar", "Rp26.000"),
         ], in: container)
-        let saved = try XCTUnwrap(model.toast)
-        XCTAssertEqual(saved.merchant, "Kopi Kenangan")
-        XCTAssertEqual(saved.total, 25000)
-        XCTAssertEqual(saved.adminFee, 1000)
-        XCTAssertEqual(saved.category, "Makan & Minum")
-        try model.delete(saved)
+        let pending = try XCTUnwrap(model.review)
+        XCTAssertEqual(pending.reasons, [])
+        XCTAssertEqual(pending.fields.merchant, "Kopi Kenangan")
+        XCTAssertEqual(pending.fields.total, 25000)
+        XCTAssertEqual(pending.fields.adminFee, 1000)
+        XCTAssertEqual(pending.category, "Makan & Minum")
+        model.cancelReview()
     }
 
     func testUnknownAppNeedsReview() async throws {
