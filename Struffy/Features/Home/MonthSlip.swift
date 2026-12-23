@@ -186,6 +186,7 @@ struct FirstSteps: View {
                     Text(step.2).font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
+            NavigationLink("Pulihkan dari cadangan", value: HomeView.Route.data).buttonStyle(SecondaryButtonStyle())
         }
         .padding(.bottom, 16)
     }

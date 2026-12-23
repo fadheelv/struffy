@@ -59,6 +59,10 @@ struct SummaryView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 16)
                 .animation(.snappy, value: month)
+                NavigationLink("Cadangan dan ekspor", value: HomeView.Route.data)
+                    .buttonStyle(SecondaryButtonStyle())
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 20)
             }
             .scrollIndicators(.hidden)
             // Daftar yang terbuka di tepi bawah layar digeser secukupnya sampai terlihat.

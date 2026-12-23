@@ -38,6 +38,7 @@ Setiap struk yang dibaca di aplikasi dicek pengguna sebelum disimpan (diubah 23 
 | Cek hasil | Foto, toko, tanggal, total, kategori, tombol Simpan |
 | Detail | Ubah atau hapus transaksi, lihat foto asli |
 | Rekap | Total per kategori per bulan |
+| Data kamu | Cadangan, pemulihan, dan ekspor CSV (ditambahkan 23 Desember 2026) |
 
 ## Aturan baca struk dan data
 

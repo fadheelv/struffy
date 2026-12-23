@@ -654,3 +654,39 @@ enum CaptureResult {
   - jumlah penguji
   - catatan masukan di `docs/feedback.md`
 - [x] **Step 4:** Jalankan semua test (`swift test --package-path ReceiptKit` dan `xcodebuild test`). Expected: PASS. Commit `docs: readme and release checklist`.
+
+---
+
+## Urutan lanjutan (disepakati 23 Desember 2026)
+
+Dasarnya ulasan pengguna aplikasi sejenis di App Store. Keluhan yang belum dijawab Struffy adalah data hilang saat ganti HP. Widget (Task 18) masuk versi 2. Deteksi screenshot baru ditunda karena butuh izin akses Foto.
+
+### Task 15: Cadangan data dan ekspor CSV
+
+**Files:**
+- Create: `Struffy/Features/Data/Backup.swift`, `Struffy/Features/Data/CSVExport.swift`, `Struffy/Features/Data/DataView.swift`, `StruffyTests/BackupTests.swift`
+
+- [x] **Step 1:** Satu file `.struffy` berisi semua transaksi, koreksi kategori, dan foto. Dibuat dengan AppleArchive, jadi foto dibaca satu per satu dan tidak perlu dependensi ZIP.
+- [x] **Step 2:** Pemulihan hanya menambah. Catatan yang sudah ada tidak diubah, file rusak ditolak utuh, dan kegagalan di tengah jalan tidak meninggalkan foto.
+- [x] **Step 3:** Ekspor CSV dengan pemisah titik koma, supaya langsung terbagi kolomnya di Excel berbahasa Indonesia.
+- [x] **Step 4:** Layar **Data kamu**, dibuka dari Rekap dan dari Beranda yang masih kosong.
+- [ ] **Step 5:** Verifikasi manual di iPhone: buat cadangan, simpan ke Files, lalu pulihkan.
+
+### Task 16: Uji format bayar dengan screenshot asli
+
+Menunggu screenshot dari pemilik, dengan nama orang dan nomor rekening yang sudah ditutup.
+
+- [ ] **Step 1:** Jadikan fixture untuk GoPay, DANA, OVO, ShopeePay, m-banking, dan struk SPBU. Ukur dulu sebelum mengubah aturan.
+- [ ] **Step 2:** Perbaiki aturan, lalu perbarui tabel akurasi di README. Format yang belum diuji tidak disebut di App Store.
+
+### Task 17: Back Tap dan Shortcut
+
+Dikerjakan setelah Task 16, karena hasilnya bergantung pada pembacaan screenshot.
+
+- [ ] **Step 1:** App Intent yang menerima gambar dari Shortcut, memakai ulang alur Share Extension. Hasilnya masuk antrean Cek hasil, tidak langsung tercatat.
+- [ ] **Step 2:** Panduan memasang Back Tap di dalam aplikasi.
+- [ ] **Step 3:** Verifikasi manual di iPhone. Back Tap tidak ada di simulator.
+
+### Task 18 (versi 2): Widget layar utama
+
+- [ ] Total bulan ini dan tombol yang membuka kamera Struffy.

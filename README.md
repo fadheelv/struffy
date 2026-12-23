@@ -30,6 +30,17 @@ Kesalahan yang paling berbahaya adalah hasil yang **yakin tapi salah**, karena m
 
 Transaksi tanpa total tidak pernah tersimpan. Aturan ini dijaga di satu tempat (`CaptureCoordinator.save`) yang dipakai aplikasi maupun Share Extension.
 
+## Cadangan dan ekspor
+
+Tanpa server dan akun, data di iPhone adalah satu-satunya salinan. Jadi semua catatan, koreksi kategori, dan foto bisa disimpan ke satu file `.struffy`, lalu dipulihkan di iPhone lain.
+
+- **Hanya menambah.** Catatan yang sudah ada tidak ditimpa, jadi memulihkan file yang sama dua kali tidak membuat duplikat.
+- **Diperiksa utuh dulu.** File yang rusak atau terpotong ditolak sebelum ada yang disimpan. Nama foto di dalamnya juga diperiksa, supaya file dari orang lain tidak bisa menulis ke luar folder foto.
+- **Tanpa pustaka ZIP.** Formatnya AppleArchive, bawaan iOS. Kekurangannya, file ini tidak bisa dibuka di Windows. Untuk itu ada ekspor CSV.
+- **Tidak dienkripsi.** Kata sandi yang terlupa berarti datanya hilang, padahal cadangan dibuat untuk mencegah itu. Aplikasi memberi tahu bahwa isinya bisa dibaca siapa pun yang punya filenya.
+
+CSV memakai titik koma, karena di Excel berbahasa Indonesia koma adalah tanda desimal. Nama toko yang diawali `=` diberi tanda petik supaya tidak dijalankan sebagai rumus.
+
 ## Arsitektur
 
 ```

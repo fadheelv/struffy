@@ -32,6 +32,13 @@ targets:
           UIColorName: LaunchBackground
           UIImageName: LaunchMascot
           UIImageRespectsSafeAreaInsets: false
+        # File cadangan, supaya pemilih file hanya menampilkan file Struffy.
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.fadhil.struffy.backup
+            UTTypeDescription: Cadangan Struffy
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [struffy]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.fadhil.struffy

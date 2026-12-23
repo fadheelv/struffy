@@ -33,5 +33,25 @@
 	<string>Light</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Cadangan Struffy</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.fadhil.struffy.backup</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>struffy</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
 </dict>
 </plist>
