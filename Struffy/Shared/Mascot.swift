@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Maskot Struffy: selembar struk kecil yang hidup. Ekspresinya menggantikan lampu status,
-/// jadi keadaan aplikasi terbaca tanpa perlu dijelaskan.
+/// Maskot Struffy. Ekspresinya menunjukkan keadaan aplikasi.
 struct Mascot: View {
     enum Mood { case ready, reading, happy }
 
@@ -105,7 +104,7 @@ struct Mascot: View {
         .frame(height: 24 * unit)
     }
 
-    // Maskotnya selalu kertas putih, juga di mode gelap, supaya tetap satu karakter yang sama.
+    // Maskotnya tetap kertas putih di mode gelap.
     private static let ink = Color(red: 0.07, green: 0.09, blue: 0.16)
     private static let shade = Color(red: 0.88, green: 0.92, blue: 1)
     private static let blush = Color(red: 1, green: 0.62, blue: 0.58)
@@ -148,7 +147,7 @@ private struct Smile: Shape {
     }
 }
 
-/// Tulisan nama aplikasi. Hurufnya bulat dan sedikit goyang, supaya sekarakter dengan maskotnya.
+/// Tulisan nama aplikasi. Hurufnya bulat dan sedikit miring bergantian.
 struct Wordmark: View {
     static let headerSize: CGFloat = 32
     var size = headerSize

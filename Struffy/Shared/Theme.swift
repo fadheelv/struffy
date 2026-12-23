@@ -30,7 +30,7 @@ enum Theme {
     static let danger = Color.theme(0xC22536, 0xFF8E98)
 
     /// Satu warna tetap per kategori di semua layar.
-    /// Biru dan ungu, juga hijau dan abu-abu, mirip bagi sebagian orang buta warna, jadi warna selalu ditemani icon atau nama.
+    /// Biru dan ungu, juga hijau dan abu-abu, mirip bagi sebagian orang buta warna, jadi warna selalu ditemani ikon atau nama.
     static func color(for category: String) -> Color {
         switch category {
         case "Makan & Minum": .theme(0xF0642F, 0xEE7245)
@@ -89,7 +89,7 @@ extension UIFont {
 
 extension View {
     func receiptTotal(size: CGFloat) -> some View { modifier(ReceiptTotalFont(size: size)) }
-    /// Huruf bulat untuk semua teks, sekarakter dengan maskot dan tulisan Struffy. Hanya angka total yang memakai huruf cetak struk.
+    /// Huruf untuk semua teks selain angka total, yang memakai `receiptTotal`.
     func struffyText() -> some View { fontDesign(.rounded) }
 }
 

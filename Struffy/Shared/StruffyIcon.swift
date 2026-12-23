@@ -1,8 +1,6 @@
 import SwiftUI
 
-/// Icon khas Struffy: bentuk tebal dan bulat, dengan tepi kertas sobek yang sama seperti maskotnya.
-/// Satu warna penuh tanpa bagian transparan, supaya kontrasnya tetap kuat di ukuran kecil dan bisa diwarnai seperti teks.
-/// Wajah sengaja hanya milik maskot.
+/// Ikon kategori dan tombol. Satu warna tanpa bagian transparan, supaya jelas di ukuran kecil dan bisa diwarnai seperti teks.
 enum StruffyIcon: CaseIterable {
     case food, groceries, goods, transport, bill, other
     case camera, screenshot, report
@@ -262,7 +260,7 @@ struct StruffyIconShape: Shape {
     }
 }
 
-/// Icon satu warna yang ukurannya mengikuti teks di sebelahnya, untuk tombol dan pilihan.
+/// Ikon satu warna yang ukurannya mengikuti teks di sebelahnya, untuk tombol dan pilihan.
 struct StruffyGlyph: View {
     let icon: StruffyIcon
     @ScaledMetric private var size: CGFloat
@@ -277,7 +275,7 @@ struct StruffyGlyph: View {
     }
 }
 
-/// Icon putih di atas potongan struk berwarna.
+/// Ikon putih di atas potongan struk berwarna.
 struct IconStub: View {
     let icon: StruffyIcon
     let color: Color

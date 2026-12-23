@@ -165,7 +165,7 @@ private struct TransactionRow: View {
     }
 }
 
-/// Isi struk pertama sebelum ada catatan: cara pakai, bukan halaman kosong.
+/// Cara pakai, tampil sebelum ada catatan.
 struct FirstSteps: View {
     private let steps = [
         (StruffyIcon.camera, "Makan & Minum", "Foto struk kertas, atau pilih screenshot bukti bayar"),

@@ -171,7 +171,7 @@ struct HomeView: View {
         }
     }
 
-    /// Sapaan singkat, mesin naik ke tempatnya, lalu struknya tercetak. Tombol sudah bisa dipakai sejak mesinnya naik.
+    /// Urutan pembukaan. Tombol sudah bisa dipakai sejak mesinnya naik.
     private func open() async {
         if reduceMotion {
             unprinted = 0

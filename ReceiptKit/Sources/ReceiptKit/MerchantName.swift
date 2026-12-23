@@ -1,7 +1,7 @@
 import Foundation
 
-/// Struk kasir biasanya mencetak nama toko dengan huruf besar semua. Di daftar, nama seperti itu terasa berteriak
-/// dan sulit dibedakan, jadi ditulis ulang dengan huruf besar di awal kata.
+/// Struk kasir biasanya mencetak nama toko dengan huruf besar semua. Di daftar, nama seperti itu
+/// sulit dibaca, jadi ditulis ulang dengan huruf besar di awal kata.
 enum MerchantName {
     /// Singkatan yang mengandung huruf vokal. Yang tanpa vokal, seperti PT atau KFC, dikenali tanpa daftar.
     private static let abbreviations: Set<String> = [

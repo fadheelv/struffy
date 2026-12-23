@@ -6,13 +6,13 @@ Foto struk kertas atau bagikan screenshot bukti bayar, dan Struffy mencatatnya s
 
 ## Masalahnya
 
-Mencatat pengeluaran itu membosankan, jadi kebanyakan orang berhenti setelah seminggu. Padahal buktinya sudah ada: struk kertas di dompet dan screenshot "Pembayaran berhasil" di galeri. Struffy membaca keduanya dan mengisi toko, tanggal, total, serta kategorinya. Pengguna tinggal mengecek dan menekan Simpan. Yang ragu ditandai, dan angka tebakan tidak pernah disimpan diam-diam.
+Mencatat pengeluaran satu per satu gampang terlewat, padahal buktinya biasanya sudah ada: struk kertas di dompet dan screenshot "Pembayaran berhasil" di galeri. Struffy membaca keduanya dan mengisi toko, tanggal, total, serta kategorinya. Pengguna mengecek lalu menekan Simpan. Angka yang ragu ditandai dan tidak pernah disimpan tanpa ditanya.
 
 ## Kenapa semua diproses di perangkat
 
-- **Privasi.** Struk dan bukti transfer berisi nama, nomor rekening, dan kebiasaan belanja. Teksnya dibaca dengan Vision di iPhone, dan foto serta database tidak pernah keluar dari perangkat. Aplikasi ini tidak membuat satu pun permintaan jaringan.
-- **Tanpa biaya server.** Tidak ada API OCR berbayar, tidak ada backend yang harus dijaga, dan aplikasi tetap jalan tanpa sinyal.
-- **Bagian sulitnya bukan OCR.** Vision membaca teks cetak dengan baik. Yang sulit adalah memahami teksnya, misalnya mana total dan mana subtotal, dan itu dikerjakan oleh aturan yang bisa diuji (lihat Arsitektur).
+- **Privasi.** Struk dan bukti transfer berisi nama, nomor rekening, dan kebiasaan belanja. Teksnya dibaca dengan Vision di iPhone, dan aplikasi ini tidak membuat permintaan jaringan.
+- **Biaya.** Tidak perlu API OCR berbayar atau backend, dan aplikasi tetap jalan tanpa sinyal.
+- **OCR bawaan sudah cukup.** Vision membaca teks cetak dengan baik. Yang sulit adalah membedakan total dari subtotal, dan itu dikerjakan aturan yang bisa diuji (lihat Arsitektur).
 
 ## Cara menangani hasil ragu
 
@@ -34,14 +34,14 @@ Transaksi tanpa total tidak pernah tersimpan. Aturan ini dijaga di satu tempat (
 
 ```
 ReceiptKit/                 Paket Swift, bisa diuji di Mac dengan `swift test`
-  ReceiptKit                Teks OCR → transaksi atau alasan ragu. Tanpa UIKit, tanpa Vision
-  ReceiptOCR                Vision: gambar → baris teks, termasuk meluruskan baris yang miring
+  ReceiptKit                Mengubah teks OCR jadi transaksi atau alasan ragu. Tanpa UIKit dan Vision
+  ReceiptOCR                Membaca gambar dengan Vision dan meluruskan baris yang miring
   receipt-ocr               Alat Mac untuk mengubah foto menjadi fixture uji
 Struffy/                    Aplikasi SwiftUI + SwiftData, hanya membungkus paket di atas
 StruffyShare/               Share Extension untuk screenshot dari aplikasi lain
 ```
 
-Pemisahan ini membuat bagian yang paling sering salah, yaitu memahami teks, bisa diuji ratusan kali per detik tanpa kamera atau simulator. Contoh aturannya:
+Bagian yang paling sering salah adalah memahami teks. Karena dipisah, 58 test-nya selesai dalam waktu kurang dari satu detik di Mac, tanpa kamera atau simulator. Contoh aturannya:
 
 - Blok teks yang sebaris digabung dulu, karena Vision sering memisah `TOTAL` dan `7.500` menjadi dua blok.
 - `54.500,00` dan `Rp54,500.00` sama-sama dibaca 54500.
@@ -52,28 +52,22 @@ Share Extension punya batas memori yang jauh lebih kecil, jadi gambar dikecilkan
 
 ## Desain
 
-Aplikasinya dibayangkan sebagai mesin struk di meja kasir, karena struk adalah benda yang sudah dikenal semua penggunanya.
+Tampilannya meniru mesin struk kasir. Beranda mencetak satu struk per bulan, dan struk bulan lama ada di bawahnya.
 
-- **Satu bulan, satu struk.** Beranda mencetak pengeluaran di kertas yang keluar dari celah mesin. Bulan lama jadi sobekan sendiri di bawahnya.
-- **Kode batang belanja.** Setiap batang adalah satu transaksi: lebarnya nominal, warnanya kategori. Bentuknya berbeda setiap bulan, dan tetap data yang benar, bukan hiasan.
-- **Kode batangnya bisa dipindai.** Tahan dan geser jari: sinar merah menyorot satu transaksi, lalu nama toko dan nominalnya muncul di angka besar. Posisi batang dihitung di `BarcodeLayout` yang punya unit test, dan dipakai untuk menggambar sekaligus mencari batang di bawah jari. Gesture-nya memakai `UILongPressGestureRecognizer`, karena versi SwiftUI menahan guliran layar di iOS 17.
-- **Maskotnya adalah lampu status.** Struffy, struk kecil di badan mesin, melirik ke kanan dan kiri selama gambar dibaca, melompat setelah tersimpan, dan mengikuti jari saat kode batang dipindai. Digambar dengan `Shape`, jadi tajam di semua ukuran tanpa file gambar.
-- **Icon kategori digambar sendiri.** Bentuknya potongan struk sobek seperti maskot, digambar dengan `Shape` (`StruffyIcon`). Semuanya satu warna penuh, karena bagian transparan sulit dilihat di ukuran kecil. Tagihan memakai "Rp", bukan petir, karena isinya juga air, internet, dan BPJS. Tombol umum seperti kembali dan hapus tetap memakai SF Symbols.
-- **Pembukaan tanpa layar kosong.** Layar pembuka sistem sudah berisi maskot, dan bingkai pertama `OpeningView` sama persis dengannya. Mesinnya lalu naik jadi bagian atas Beranda dan struknya tercetak. Tidak ada indikator loading, karena data lokal memang tidak perlu ditunggu. Dengan Reduce Motion, semuanya diganti pudar singkat.
-- **Banyak struk sekaligus.** Tiap foto dari pemindai dianggap satu struk. Semuanya dibaca dulu tanpa menyela, dicek satu per satu, lalu ada ringkasan seperti "3 dari 4 struk", jadi tidak ada foto yang hilang diam-diam.
-- **Rekap menjawab dulu, baru menunjukkan grafik.** Maskot membandingkan belanja dengan bulan sebelumnya sampai tanggal yang sama, supaya awal bulan tidak selalu terlihat hemat. Kalau bulan sebelumnya belum tercatat penuh, perbandingannya tidak ditampilkan.
-- **Kategori di Rekap bisa dibuka.** Transaksinya muncul di bawah kategorinya, terbesar dulu, dan dari sana bisa langsung ke detail. Tidak pindah halaman, supaya kategori lain tetap mudah dibandingkan.
-- **Simpan terasa selesai.** Struk baru keluar baris demi baris, lalu dicap "Tersimpan" dengan getaran.
-- **Kertas kuning dan stabilo untuk hasil ragu.** Seperti salinan nota, hasil yang belum tercatat tampil di kertas kuning, dan hanya isian yang ragu yang distabilo. Kertasnya jadi putih setelah disimpan.
-- **Biru di atas, kertas putih di tengah.** Latar biru bergradasi ke hampir putih, supaya struk dan tombol jadi yang paling jelas. Kuning hanya dipakai untuk hal yang perlu dicek, jadi artinya tidak pernah rancu. Semua warna ada di `Theme.swift`.
-- **Tanpa aset atau font tambahan.** Gerigi kertas, kode batang, dan celah mesin digambar dengan `Shape` dan `Canvas`. Teksnya SF Rounded, sekarakter dengan maskot, dan angka totalnya SF Pro versi rapat, seperti cetakan kasir. Keduanya bawaan iOS, jadi tetap mengikuti ukuran teks pilihan pengguna.
-- **Aksesibel.** Warna kategori selalu ditemani ikon atau nama, karena biru dan ungu mirip bagi sebagian orang buta warna. Teks mengikuti Dynamic Type, dan animasi cetak dilewati kalau Reduce Motion aktif.
+- **Kode batang.** Satu batang mewakili satu transaksi: lebarnya nominal, warnanya kategori. Kalau lebih dari 40, batangnya digabung per kategori. Tahan dan geser untuk melihat toko dan nominalnya. `BarcodeLayout` menghitung posisi batang untuk gambar dan sentuhan sekaligus, dan punya unit test. Gesture-nya memakai `UILongPressGestureRecognizer`, karena versi SwiftUI menahan guliran layar di iOS 17.
+- **Kertas kuning dan stabilo.** Hasil yang belum tersimpan tampil di kertas kuning, seperti salinan nota. Hanya isian yang ragu yang distabilo.
+- **Banyak struk sekaligus.** Tiap foto dari pemindai dianggap satu struk. Semuanya dibaca dulu, dicek satu per satu, lalu dirangkum ("3 dari 4 struk") supaya foto yang gagal tetap ketahuan.
+- **Rekap.** Bulan berjalan dibandingkan dengan bulan sebelumnya sampai tanggal yang sama, karena kalau tidak, awal bulan selalu terlihat hemat. Perbandingannya tidak tampil kalau bulan sebelumnya belum tercatat penuh. Kategori dibuka di tempat, tanpa pindah halaman, supaya kategori lain tetap bisa dibandingkan.
+- **Maskot.** Wajahnya menunjukkan keadaan aplikasi: melirik saat membaca gambar dan melompat setelah struk tersimpan.
+- **Pembukaan.** Layar pembuka sistem dan bingkai pertama `OpeningView` dibuat sama, jadi perpindahannya tidak terlihat. Tidak ada indikator loading karena datanya lokal.
+- **Ikon dan huruf.** Ikon kategori digambar dengan `Shape` dalam satu warna, karena versi dua warnanya sulit dilihat di ukuran kecil. Tagihan memakai "Rp", karena isinya bukan cuma listrik. Teksnya SF Rounded dan angka totalnya SF Pro versi rapat, keduanya bawaan iOS.
+- **Aksesibilitas.** Teks mengikuti Dynamic Type, dan animasi disingkat kalau Reduce Motion aktif. Warna kategori selalu ditemani ikon atau nama, karena biru dan ungu mirip bagi sebagian orang buta warna.
 
 Untuk melihatnya dengan data contoh yang tidak menyentuh database, jalankan build Debug dengan argumen `-contoh` (tambah `-ragu`, `-kosong`, atau `-tersimpan` untuk keadaan lain).
 
 ## Akurasi
 
-Diukur oleh `AccuracyTests` terhadap fixture di [`ReceiptKit/Tests/ReceiptKitTests/Fixtures`](ReceiptKit/Tests/ReceiptKitTests/Fixtures). Setiap fixture adalah teks OCR dari struk atau screenshot asli yang data pribadinya sudah diganti data palsu.
+Diukur oleh `AccuracyTests` terhadap fixture di [`ReceiptKit/Tests/ReceiptKitTests/Fixtures`](ReceiptKit/Tests/ReceiptKitTests/Fixtures). Fixture asli adalah teks OCR dari struk sungguhan yang data pribadinya sudah diganti data palsu.
 
 <!-- Perbarui tabel ini dari keluaran `swift test --package-path ReceiptKit --filter AccuracyTests`. -->
 
@@ -87,7 +81,7 @@ Diukur oleh `AccuracyTests` terhadap fixture di [`ReceiptKit/Tests/ReceiptKitTes
 | Yakin tapi salah | 5 | semuanya hanya nama toko |
 | Yakin tapi total atau tanggal salah | 0 | |
 
-Catatan jujur:
+Keterbatasan angka ini:
 
 - Aturannya disetel memakai struk yang sama, jadi angka ini optimistis. Angka yang lebih berarti baru muncul setelah fixture baru ditambahkan tanpa mengubah aturan dulu.
 - Nama toko paling sering salah karena di banyak struk namanya berupa logo, bukan teks.

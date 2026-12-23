@@ -87,7 +87,7 @@ struct PrinterBody: View {
         shape
             .fill(LinearGradient(colors: [Theme.machineLight, Theme.machine], startPoint: .topLeading, endPoint: .bottom))
             .overlay {
-                // Pantulan cahaya miring, supaya permukaannya terbaca sebagai benda.
+                // Pantulan cahaya miring.
                 LinearGradient(stops: [
                     .init(color: .white.opacity(0), location: 0.3), .init(color: .white.opacity(0.13), location: 0.31),
                     .init(color: .white.opacity(0.03), location: 0.52), .init(color: .white.opacity(0), location: 0.53),
@@ -114,9 +114,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: 54)
             .background {
-                Capsule()
-                    .fill(Theme.button.gradient.shadow(.inner(color: .white.opacity(0.35), radius: 1, y: 1.5)))
-                    .shadow(color: Theme.button.opacity(configuration.isPressed ? 0.15 : 0.35), radius: 10, y: 5)
+                Capsule().fill(Theme.button)
             }
             .opacity(isEnabled ? 1 : 0.5)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
@@ -124,7 +122,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     }
 }
 
-/// Tombol kedua, seputih kertas.
+/// Tombol kedua.
 struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
