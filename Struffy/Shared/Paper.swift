@@ -76,24 +76,6 @@ struct PrinterSlot: View {
     }
 }
 
-/// Lampu mesin. Hijau saat siap, kuning berkedip selama gambar dibaca.
-struct PrinterLight: View {
-    var isBusy = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        let color = isBusy ? Color(red: 1, green: 0.84, blue: 0.35) : Color(red: 0.45, green: 1, blue: 0.75)
-        Circle()
-            .fill(color)
-            .frame(width: 8, height: 8)
-            .shadow(color: color, radius: 5)
-            .phaseAnimator(isBusy && !reduceMotion ? [1, 0.2] : [1]) { light, opacity in
-                light.opacity(opacity)
-            } animation: { _ in .easeInOut(duration: 0.35) }
-            .accessibilityHidden(true)
-    }
-}
-
 /// Badan mesin struk yang memenuhi bagian atas layar, sampai ke belakang jam.
 struct PrinterBody: View {
     var body: some View {

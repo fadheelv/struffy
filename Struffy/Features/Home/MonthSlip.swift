@@ -8,6 +8,7 @@ struct MonthHeader<Destination: Hashable>: View {
     let isCurrent: Bool
     let destination: Destination
     var sweep = 0
+    @Binding var gaze: CGFloat?
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var scanned: Int?
@@ -37,10 +38,13 @@ struct MonthHeader<Destination: Hashable>: View {
             }
         }
         .onChange(of: scanned) { old, new in
+            gaze = new.map { bars.count > 1 ? CGFloat($0) / CGFloat(bars.count - 1) * 2 - 1 : 0 }
             // Petunjuknya hilang setelah dicoba sekali, begitu jarinya diangkat.
             if old != nil, new == nil { withAnimation { hasScanned = true } }
         }
     }
+
+    private var size: CGFloat { isCurrent ? 92 : 56 }
 
     private func title(_ bar: MonthReport.Bar?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -55,12 +59,16 @@ struct MonthHeader<Destination: Hashable>: View {
             }
             .font(.subheadline.weight(.medium))
             .foregroundStyle(Theme.fadedInk)
-            Text(Rupiah.format(bar?.amount ?? report.total))
-                .receiptTotal(size: isCurrent ? 92 : 56)
-                .contentTransition(.numericText(value: Double(bar?.amount ?? report.total)))
-                .animation(.snappy(duration: 0.2), value: scanned)
-                .lineLimit(1)
-                .minimumScaleFactor(0.4)
+            ZStack(alignment: .leading) {
+                // Angka panjang dikecilkan supaya muat. Tingginya dikunci, supaya isi struk tidak bergeser saat memindai.
+                Text("Rp0").receiptTotal(size: size).hidden().accessibilityHidden(true)
+                Text(Rupiah.format(bar?.amount ?? report.total))
+                    .receiptTotal(size: size)
+                    .contentTransition(.numericText(value: Double(bar?.amount ?? report.total)))
+                    .animation(.snappy(duration: 0.2), value: scanned)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+            }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

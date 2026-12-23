@@ -49,6 +49,7 @@ targets:
       - Struffy/Shared/ImageLoader.swift
       - Struffy/Shared/Theme.swift
       - Struffy/Shared/Paper.swift
+      - Struffy/Shared/Mascot.swift
       - Struffy/Features/Capture/CaptureCoordinator.swift
       - Struffy/Features/Capture/ReceiptDraft.swift
       - Struffy/Features/Capture/ShareFlow.swift

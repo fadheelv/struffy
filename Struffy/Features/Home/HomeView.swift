@@ -21,6 +21,8 @@ struct HomeView: View {
     @State private var printedLines = 0
     /// Setiap struk selesai tercetak, sinar pemindai menyapu kode batangnya sekali.
     @State private var sweeps = 0
+    /// Lirikan maskot ke batang yang sedang dipindai.
+    @State private var gaze: CGFloat?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -100,14 +102,11 @@ struct HomeView: View {
         }
     }
 
-    /// Bagian depan mesin: nama aplikasi, lampu status, dan tombol Rekap.
+    /// Bagian depan mesin: maskot yang ekspresinya mengikuti keadaan, nama aplikasi, dan tombol Rekap.
     private var printerPanel: some View {
         HStack(spacing: 10) {
-            Text("Struffy")
-                .font(.system(size: 34, weight: .heavy).width(.compressed))
-                .foregroundStyle(.white)
-                .accessibilityAddTraits(.isHeader)
-            PrinterLight(isBusy: model.isReading)
+            Mascot(mood: model.isReading ? .reading : model.toast != nil ? .happy : .ready, gaze: gaze)
+            Wordmark().accessibilityAddTraits(.isHeader)
             Spacer()
             NavigationLink(value: Route.summary(.now)) {
                 Label("Rekap", systemImage: "chart.bar.fill")
@@ -121,13 +120,12 @@ struct HomeView: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, 24)
-        .padding(.top, 6)
-        .padding(.bottom, 24)
+        .padding(.bottom, 20)
     }
 
     private func slip(_ report: MonthReport, isCurrent: Bool) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            MonthHeader(report: report, isCurrent: isCurrent, destination: Route.summary(report.month), sweep: isCurrent ? sweeps : 0)
+            MonthHeader(report: report, isCurrent: isCurrent, destination: Route.summary(report.month), sweep: isCurrent ? sweeps : 0, gaze: $gaze)
             if transactions.isEmpty { FirstSteps() }
             ForEach(report.days, id: \.date) { day in
                 DaySection(date: day.date, transactions: day.transactions) { Route.detail($0) }
