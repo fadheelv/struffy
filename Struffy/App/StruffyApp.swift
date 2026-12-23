@@ -56,6 +56,7 @@ struct StruffyApp: App {
                         .id(seenChange)
                         .modelContainer(container)
                         .onChange(of: scenePhase, initial: true) { _, phase in
+                            if phase == .background { SharedStore.refreshWidget() }
                             guard phase == .active else { return }
                             if SharedStore.lastChange != seenChange { seenChange = SharedStore.lastChange }
                             model.openSharedDraft()

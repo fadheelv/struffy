@@ -10,6 +10,28 @@ struct CategoryBadge: View {
     }
 }
 
+/// Gambar kode batangnya saja, dipakai juga oleh widget.
+struct BarcodeBars: View {
+    let bars: [MonthReport.Bar]
+    /// Batang yang disorot. Batang lain memudar.
+    var highlighted: Int?
+
+    static func layout(_ bars: [MonthReport.Bar], width: CGFloat) -> BarcodeLayout {
+        BarcodeLayout(amounts: bars.map(\.amount), width: width, gap: 2)
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            for (index, bar) in Self.layout(bars, width: size.width).bars.enumerated() {
+                context.opacity = highlighted == nil || highlighted == index ? 1 : 0.28
+                let rect = CGRect(x: bar.lowerBound, y: 0, width: bar.upperBound - bar.lowerBound, height: size.height)
+                context.fill(Path(rect), with: .color(Theme.color(for: bars[index].category)))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 /// Kode batang belanja: satu batang per transaksi, dari awal sampai akhir bulan.
 /// Lebarnya sebanding dengan nominal dan warnanya menunjukkan kategori, jadi bentuknya berbeda setiap bulan.
 /// Tahan lalu geser untuk memindai. Transaksi di bawah sinar dilaporkan lewat `scanned`.
@@ -25,14 +47,8 @@ struct SpendingBarcode: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let layout = BarcodeLayout(amounts: bars.map(\.amount), width: proxy.size.width, gap: 2)
-            Canvas { context, size in
-                for (index, bar) in layout.bars.enumerated() {
-                    context.opacity = scanned == nil || scanned == index ? 1 : 0.28
-                    let rect = CGRect(x: bar.lowerBound, y: 0, width: bar.upperBound - bar.lowerBound, height: size.height)
-                    context.fill(Path(rect), with: .color(Theme.color(for: bars[index].category)))
-                }
-            }
+            let layout = BarcodeBars.layout(bars, width: proxy.size.width)
+            BarcodeBars(bars: bars, highlighted: scanned)
             .overlay(alignment: .leading) {
                 if let laserX { Laser().offset(x: laserX - Laser.width / 2) }
             }
@@ -104,6 +120,7 @@ private struct Laser: View {
 
 /// Kode batang abu-abu untuk bulan yang belum punya catatan. Polanya tetap, jadi tidak terbaca sebagai data.
 struct BlankBarcode: View {
+    var height: CGFloat = 56
     private let widths: [CGFloat] = [3, 1, 2, 5, 1, 3, 2, 1, 4, 2, 1, 3, 1, 5, 2, 1, 2, 4, 1, 3]
 
     var body: some View {
@@ -115,7 +132,7 @@ struct BlankBarcode: View {
                 x += (width + 1) * unit
             }
         }
-        .frame(height: 56)
+        .frame(height: height)
         .accessibilityHidden(true)
     }
 }

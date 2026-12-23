@@ -45,6 +45,15 @@ Aksi Shortcut "Catat Screenshot" bisa dipasang ke Ketuk Bagian Belakang, jadi bu
 - **Layar tanpa nominal dibuang.** Kalau tidak, ketukan yang tidak sengaja menumpuk draf dan foto layar yang tidak ada hubungannya dengan belanja.
 - **Memakai alur Share Extension.** `ShareFlow` dipakai keduanya, bedanya hanya `autoSave: false`.
 
+## Widget
+
+Widget kecil menampilkan total bulan ini dan kode batangnya. Ukuran sedang menambah dua transaksi terakhir dan tombol yang langsung membuka kamera.
+
+- **Angkanya sama dengan Beranda.** Widget membaca database yang sama lewat App Group dan menghitungnya dengan `MonthReport`, kode yang juga dipakai Beranda. Database-nya hanya dibaca.
+- **Gagal dibaca bukan Rp0.** Kalau database-nya tidak bisa dibuka, widget mengatakannya. Total nol akan terlihat seperti catatan yang hilang.
+- **Diperbarui saat perlu.** Aplikasi memuat ulang widget setiap kali ditinggalkan, begitu juga Share Extension dan Shortcut setelah selesai. Satu jadwal tambahan di tengah malam membuat totalnya kembali nol saat bulan berganti.
+- **Nominal bisa disembunyikan.** Layar utama sering terlihat orang lain. Pilihannya ada di Edit Widget.
+
 ## Cadangan dan ekspor
 
 Tanpa server dan akun, data di iPhone adalah satu-satunya salinan. Jadi semua catatan, koreksi kategori, dan foto bisa disimpan ke satu file `.struffy`, lalu dipulihkan di iPhone lain.
@@ -65,6 +74,7 @@ ReceiptKit/                 Paket Swift, bisa diuji di Mac dengan `swift test`
   receipt-ocr               Alat Mac untuk mengubah foto menjadi fixture uji
 Struffy/                    Aplikasi SwiftUI + SwiftData, hanya membungkus paket di atas
 StruffyShare/               Share Extension untuk screenshot dari aplikasi lain
+StruffyWidget/              Widget layar utama, memakai model dan gambar dari aplikasi
 ```
 
 Bagian yang paling sering salah adalah memahami teks. Karena dipisah, 70 test-nya selesai dalam waktu kurang dari satu detik di Mac, tanpa kamera atau simulator. Contoh aturannya:
@@ -132,7 +142,7 @@ xcodegen generate
 xcodebuild test -scheme Struffy -destination "platform=iOS Simulator,name=iPhone 17"
 ```
 
-Kamera, Share Extension, dan Ketuk Bagian Belakang paling baik dicoba di iPhone asli. Aksi Shortcut-nya sendiri bisa dijalankan dari aplikasi Shortcuts di simulator. Di simulator, tombol Foto struk disembunyikan karena pemindai dokumen tidak bisa mengambil gambar di sana.
+Kamera (termasuk tombol di widget), Share Extension, dan Ketuk Bagian Belakang paling baik dicoba di iPhone asli. Aksi Shortcut-nya sendiri bisa dijalankan dari aplikasi Shortcuts di simulator. Di simulator, tombol Foto struk disembunyikan karena pemindai dokumen tidak bisa mengambil gambar di sana.
 
 Cara menambah fixture dari foto sendiri ada di [README fixture](ReceiptKit/Tests/ReceiptKitTests/Fixtures/README.md).
 

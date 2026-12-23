@@ -25,6 +25,7 @@ enum ShareFlow {
         _ image: CGImage, kind: InputKind, coordinator: CaptureCoordinator, drafts: PendingStore,
         autoSave: Bool = true
     ) async throws -> String {
+        defer { SharedStore.refreshWidget() }
         let result: CaptureResult
         do {
             result = try await coordinator.process(image, kind: kind, autoSave: autoSave)

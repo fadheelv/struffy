@@ -94,6 +94,18 @@ struct HomeView: View {
             }
             .ignoresSafeArea()
         }
+        .onOpenURL { url in
+            if url == WidgetLink.camera, DocumentScannerView.isSupported { model.wantsCamera = true }
+        }
+        .task(id: canOpenCamera) {
+            guard canOpenCamera else { return }
+            // Struk yang belum dicek dibuka lebih dulu saat aplikasi aktif, dan lembar yang baru ditutup perlu selesai turun.
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            model.wantsCamera = false
+            path = []
+            isScanning = true
+        }
         .sheet(item: Binding(get: { model.review }, set: { _ in })) {
             // Tanpa id, SwiftUI memakai ulang isian struk sebelumnya untuk struk berikutnya.
             ReviewView(pending: $0, model: model).id($0.id)
@@ -209,6 +221,11 @@ struct HomeView: View {
         }
         unprinted = 0
         if !Task.isCancelled { sweeps += 1 }
+    }
+
+    /// Kamera dari widget menunggu sampai tidak ada layar lain yang terbuka.
+    private var canOpenCamera: Bool {
+        model.wantsCamera && opening == nil && !isScanning && !model.isBusy && model.review == nil && model.message == nil
     }
 
     private var showsCamera: Bool {

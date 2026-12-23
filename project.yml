@@ -16,6 +16,7 @@ targets:
       - package: ReceiptKit
         products: [ReceiptKit, ReceiptOCR]
       - target: StruffyShare
+      - target: StruffyWidget
     entitlements:
       path: Struffy/Struffy.entitlements
       properties:
@@ -87,6 +88,41 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.fadhil.struffy.share
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+  StruffyWidget:
+    type: app-extension
+    platform: iOS
+    # Widget menghitung lewat MonthReport yang sama dengan Beranda, jadi angkanya tidak bisa berbeda.
+    sources:
+      - StruffyWidget
+      - Struffy/Models
+      - Struffy/Services
+      - Struffy/Formatting
+      - Struffy/Shared/Theme.swift
+      - Struffy/Shared/Paper.swift
+      - Struffy/Shared/CategoryMarks.swift
+      - Struffy/Shared/StruffyIcon.swift
+      - Struffy/Features/Capture/ReceiptDraft.swift
+    dependencies:
+      - package: ReceiptKit
+        products: [ReceiptKit]
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: StruffyWidget/StruffyWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.fadhil.struffy]
+    info:
+      path: StruffyWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Struffy
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.fadhil.struffy.widget
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"

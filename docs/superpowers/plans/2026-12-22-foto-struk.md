@@ -690,4 +690,11 @@ Dikerjakan setelah Task 16, karena hasilnya bergantung pada pembacaan screenshot
 
 ### Task 18 (versi 2): Widget layar utama
 
-- [ ] Total bulan ini dan tombol yang membuka kamera Struffy.
+**Files:**
+- Create: `Struffy/Models/WidgetContent.swift`, `StruffyWidget/StruffyWidget.swift`, `StruffyWidget/MonthWidgetView.swift`, `StruffyTests/WidgetTests.swift`
+
+- [x] **Step 1:** `WidgetContent` menghitung lewat `MonthReport`. Test: total sama dengan Beranda, bulan baru mulai dari nol, database rusak menjadi error, draf hanya dihitung.
+- [x] **Step 2:** Ukuran kecil (total dan kode batang) dan sedang (ditambah dua transaksi terakhir dan tombol Foto struk).
+- [x] **Step 3:** Pilihan Sembunyikan nominal di Edit Widget.
+- [x] **Step 4:** Tombol Foto struk membuka kamera setelah pembukaan selesai dan draf yang tertunda dicek.
+- [ ] **Step 5:** Verifikasi manual di iPhone: pasang widget, buka kamera dari tombolnya, simpan struk, lalu lihat totalnya berubah.

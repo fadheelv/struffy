@@ -41,6 +41,12 @@ struct PendingStore {
         return drafts.sorted { $0.createdAt < $1.createdAt }
     }
 
+    /// Jumlah draf untuk widget. Hanya menghitung file, karena membersihkan draf rusak adalah tugas aplikasi.
+    var count: Int {
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        return files.count { $0.pathExtension == "json" }
+    }
+
     func first() -> PendingDraft? { all().first }
 
     func remove(_ id: UUID) { try? FileManager.default.removeItem(at: url(for: id)) }

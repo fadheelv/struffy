@@ -60,6 +60,8 @@ final class CaptureModel {
     private var questions: [Question] = []
     @ObservationIgnored private var saved: [Transaction] = []
     var toast: Transaction?
+    /// Tombol kamera di widget ditekan. Disimpan di sini karena Beranda dibuat ulang kalau Share Extension baru menyimpan sesuatu.
+    var wantsCamera = false
 
     @ObservationIgnored private let coordinator: CaptureCoordinator
     @ObservationIgnored private let drafts: PendingStore
