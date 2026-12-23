@@ -279,7 +279,13 @@ struct StruffyGlyph: View {
 struct IconStub: View {
     let icon: StruffyIcon
     let color: Color
-    @ScaledMetric private var size: CGFloat = 40
+    @ScaledMetric private var size: CGFloat
+
+    init(icon: StruffyIcon, color: Color, size: CGFloat = 40) {
+        self.icon = icon
+        self.color = color
+        _size = ScaledMetric(wrappedValue: size)
+    }
 
     var body: some View {
         StruffyIconShape(icon: icon)

@@ -65,6 +65,35 @@ struct MonthReport: Identifiable {
             .sorted { $0.date > $1.date }
     }
 
+    struct Day {
+        let number: Int
+        let date: Date
+        /// Terbaru dulu.
+        let transactions: [Transaction]
+        /// Terbesar dulu.
+        let categories: [String]
+        var total: Int { transactions.reduce(0) { $0 + $1.spent } }
+    }
+
+    /// Kalender bulan ini, Senin di kolom pertama. `nil` untuk kotak di luar bulannya.
+    var weeks: [[Day?]] {
+        let calendar = Calendar.jakarta
+        let count = calendar.range(of: .day, in: .month, for: month)?.count ?? 30
+        // Hari Minggu bernilai 1, jadi digeser supaya Senin menjadi 0.
+        let leading = (calendar.component(.weekday, from: month) + 5) % 7
+        let groups = Dictionary(grouping: transactions) { calendar.component(.day, from: $0.date) }
+        let parts = calendar.dateComponents([.year, .month], from: month)
+        return stride(from: 1 - leading, through: count, by: 7).map { start in
+            (start..<start + 7).map { number in
+                guard (1...count).contains(number),
+                      let date = calendar.date(byAdding: .day, value: number - 1, to: month) else { return nil }
+                let list = groups[number] ?? []
+                return Day(number: number, date: date, transactions: list,
+                           categories: monthlySummary(list, month: parts).map(\.category))
+            }
+        }
+    }
+
     struct Bar {
         let title: String
         let category: String

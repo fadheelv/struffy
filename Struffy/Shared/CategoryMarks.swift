@@ -3,9 +3,10 @@ import SwiftUI
 
 struct CategoryBadge: View {
     let category: String
+    var size: CGFloat = 40
 
     var body: some View {
-        IconStub(icon: StruffyIcon(category: category), color: Theme.color(for: category))
+        IconStub(icon: StruffyIcon(category: category), color: Theme.color(for: category), size: size)
     }
 }
 

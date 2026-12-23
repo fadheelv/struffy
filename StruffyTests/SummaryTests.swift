@@ -102,6 +102,30 @@ final class SummaryTests: XCTestCase {
         XCTAssertEqual(SharedStore.directory(groupURL: nil), URL.applicationSupportDirectory)
     }
 
+    func testCalendarWeeksStartOnMonday() {
+        // 1 Desember 2026 hari Selasa.
+        let december = MonthReport([], month: transaction("Tagihan", 1).date).weeks
+        XCTAssertEqual(december.map { $0.map { $0?.number } }.first, [nil, 1, 2, 3, 4, 5, 6])
+        XCTAssertEqual(december.map { $0.map { $0?.number } }.last, [28, 29, 30, 31, nil, nil, nil])
+        // 1 November 2026 hari Minggu, jadi minggu pertamanya cuma berisi satu tanggal.
+        let november = MonthReport([], month: transaction("Tagihan", 1, month: 11).date).weeks
+        XCTAssertEqual(november.first?.compactMap { $0?.number }, [1])
+        XCTAssertEqual(november.count, 6)
+        XCTAssertEqual(november.flatMap { $0 }.compactMap { $0?.number }, Array(1...30))
+    }
+
+    func testCalendarDayRanksItsCategories() {
+        let report = MonthReport([
+            transaction("Makan & Minum", 20000), transaction("Transportasi", 30000), transaction("Makan & Minum", 15000),
+            transaction("Tagihan", 90000, day: 11), transaction("Tagihan", 90000, month: 11),
+        ], month: transaction("Tagihan", 1).date)
+        let days = report.weeks.flatMap { $0 }.compactMap { $0 }.filter { !$0.transactions.isEmpty }
+        XCTAssertEqual(days.map(\.number), [10, 11])
+        XCTAssertEqual(days[0].categories, ["Makan & Minum", "Transportasi"])
+        XCTAssertEqual(days[0].total, 65000)
+        XCTAssertEqual(days.reduce(0) { $0 + $1.total }, report.total)
+    }
+
     func testCategoryTransactionsStartWithTheLargest() {
         let small = transaction("Transportasi", 18_000, day: 20)
         let older = transaction("Transportasi", 50_000, day: 3), newer = transaction("Transportasi", 50_000, day: 9)
