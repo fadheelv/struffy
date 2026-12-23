@@ -46,6 +46,26 @@ final class PrintedReceiptTests: XCTestCase {
         XCTAssertEqual(before.items.last, Row(name: "Cold Ocha", quantity: 3, amount: 51_000))
     }
 
+    /// Struk Yogya: kode barang di baris sendiri, dan harganya bisa menempel di baris kode atau baris nama.
+    func testItemCodesOnTheirOwnLine() throws {
+        let scanned = try XCTUnwrap(fixture("yogya-01", total: 263_600))
+        XCTAssertEqual(Array(scanned.items.prefix(3)), [
+            Row(name: "MOMSRECIPEMANGO 108G", amount: 9_450), Row(name: "MOMSRECIPE STBRY110G", amount: 9_450),
+            Row(name: "MOMSRECIPE BBGUM110G", amount: 9_450),
+        ])
+        XCTAssertEqual(scanned.items.count, 12)
+        // Struk yang sama, difoto biasa lalu dipilih dari galeri.
+        let photographed = PrintedReceipt(lines: [
+            "YOGYA GRAND KARAWANG", "hite /ew.10.wr oe.com", "TEM # 123456789012", "IOMSRECIPEMANGO 108 9.450", "TEM # 1234567890123",
+            "MOMSRECIPE BBGUM110G 9.450", "1.0 x 9450", "ITEM # 123456789012", "TROP SLIM CANOLABTLI 86.950",
+            "SH1008 RP 76950 1.0 10.000-", "SUBTOTAL 105.850", "TOTAL DISCOUNI 10.000-", "TOTAL 95.850", "DEBIT CARD 95.850",
+        ], total: 95_850)
+        XCTAssertEqual(photographed?.items, [
+            Row(name: "IOMSRECIPEMANGO 108", amount: 9_450), Row(name: "MOMSRECIPE BBGUM110G", amount: 9_450),
+            Row(name: "TROP SLIM CANOLABTLI", amount: 86_950), Row(name: "SH1008", amount: -10_000),
+        ])
+    }
+
     func testNothingWhenTheItemsDoNotAddUpOrHaveNoName() throws {
         XCTAssertNil(PrintedReceipt(lines: ["Kopi 20.000", "Roti 15.000", "TOTAL 38.000"], total: 38_000))
         XCTAssertNil(PrintedReceipt(lines: ["Kopi 20.000", "TOTAL 20.000"], total: 25_000))
@@ -59,6 +79,6 @@ final class PrintedReceiptTests: XCTestCase {
                       "laundry-01": 42_300, "marugame-01": 370_000, "phd-01": 160_001, "solaria-01": 282_000,
                       "solaria-02": 229_000, "uniqlo-01": 200_000, "yogya-01": 263_600]
         let printed = try totals.filter { try fixture($0.key, total: $0.value) != nil }.keys.sorted()
-        XCTAssertGreaterThanOrEqual(printed.count, 11, "\(printed)")
+        XCTAssertGreaterThanOrEqual(printed.count, 12, "\(printed)")
     }
 }

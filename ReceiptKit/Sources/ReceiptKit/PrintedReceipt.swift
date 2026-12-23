@@ -24,8 +24,10 @@ public struct PrintedReceipt: Equatable {
     private static let tolerance = 2
     private static let subtotal = #"\bsub[\s-]*total|\btotal\s+(item|food|beverage|makanan|minuman)|^\W*items?\b|before rounding"#
     private static let extra = #"\b(pb\s?1|pb10|ppn|pajak|tax|service|charge|rounding|pembulatan|disc|discount|diskon)\b"#
-    private static let ignored = #"\b(npwp|telp|tlp|hp|kasir|cashier|qris|debit|kredit|card|tunai|cash|gopay|go pay|ovo|dana|no|nota|bill|order|receipt|date|tgl|tanggal|item\s*#)\b"#
+    private static let ignored = #"\b(npwp|telp|tlp|hp|kasir|cashier|qris|debit|kredit|card|tunai|cash|gopay|go pay|ovo|dana|no|nota|bill|order|receipt|date|tgl|tanggal)\b"#
 
+    /// "ITEM # 8991234567890", termasuk salah baca "TEM #" dan "!TEM #".
+    private static let itemCode = #"\S?TEM\s*#\s*\d+[^\s.,\d]?(?=\s|$)"#
     /// "9.4 Kg x 4500", atau "Tx" dari "1x" yang salah baca. Nama barangnya ada di baris atas.
     private static let calculation = #"^([\d.,]+\s?(kg|g|pcs)?\s?x\b.*|\w?x)$"#
 
@@ -37,7 +39,22 @@ public struct PrintedReceipt: Equatable {
         var isSummary = false
         /// Baris tanpa harga: nama barang berikutnya, atau sambungan nama barang sebelumnya.
         var loose: [String] = []
-        for line in lines[..<end].map(\.trimmed) {
+        /// Harga di baris kode barang, yang nama barangnya baru ada di baris berikutnya.
+        var pendingAmount: Int?
+        for original in lines[..<end].map(\.trimmed) {
+            let line = original.replacingOccurrences(
+                of: Self.itemCode, with: "", options: [.regularExpression, .caseInsensitive]).trimmed
+            if line != original, items.isEmpty { loose = [] }
+            if line.isEmpty { continue }
+            if line != original, RupiahParser.isAmountOnly(line) {
+                pendingAmount = RupiahParser.parse(line)
+                continue
+            }
+            if let amount = pendingAmount {
+                pendingAmount = nil
+                items.append(Row(name: line, amount: amount))
+                continue
+            }
             if line.matches(Self.subtotal) || line.matches(PaperReceiptRules.totalLabel) {
                 continueLastName(with: loose)
                 loose = []
@@ -128,7 +145,7 @@ public struct PrintedReceipt: Equatable {
             quantity = takeQuantity(from: &rest)
         }
         // Kode barang bukan bagian dari nama.
-        let name = rest.replacingOccurrences(of: #"\S*\d{5,}\S*"#, with: "", options: .regularExpression)
+        let name = rest.replacingOccurrences(of: #"\brp\s?\d.*$|\S*\d{5,}\S*"#, with: "", options: [.regularExpression, .caseInsensitive])
             .trimmingCharacters(in: CharacterSet(charactersIn: " :.-•@="))
         return Row(name: name, quantity: quantity, amount: last.isNegative ? -amount : amount)
     }

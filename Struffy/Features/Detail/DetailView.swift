@@ -109,12 +109,15 @@ struct DetailView: View {
     }
 
     private var printed: PrintedReceipt? {
-        guard transaction.source == PaymentSource.paperReceipt.rawValue else { return nil }
-        return PrintedReceipt(lines: transaction.ocrLines, total: transaction.total)
+        guard let receipt = PrintedReceipt(lines: transaction.ocrLines, total: transaction.total) else { return nil }
+        // Struk kertas yang dipilih dari galeri tercatat sebagai screenshot, atau sebagai bank dan dompet yang dipakai membayar.
+        // Bukti bayar sungguhan tidak punya daftar barang, jadi satu baris saja belum cukup.
+        let isPaper = transaction.source == PaymentSource.paperReceipt.rawValue
+        return isPaper || receipt.items.count > 1 ? receipt : nil
     }
 
     private var paperOrScreenshot: String {
-        transaction.source == PaymentSource.paperReceipt.rawValue ? "Struk kertas" : "Screenshot"
+        transaction.source == PaymentSource.paperReceipt.rawValue || printed != nil ? "Struk kertas" : "Screenshot"
     }
 
     /// Bisa diganti tanpa membuka isian.
