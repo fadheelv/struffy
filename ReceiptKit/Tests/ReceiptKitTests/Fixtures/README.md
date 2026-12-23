@@ -11,7 +11,7 @@ Setiap fixture terdiri dari dua file dengan nama yang sama:
 
 1. Dari folder repo, jalankan `swift run --package-path ReceiptKit receipt-ocr <file> --kind camera --fixture <nama>`. Pakai `--kind screenshot` untuk screenshot. Untuk struk kertas, pakai **Pindai Dokumen** di app Files supaya hasilnya terpotong dan lurus.
    Untuk `camera`, alat ini memotong dan meluruskan foto dulu supaya mirip hasil pemindai di aplikasi. Pakai `--save-image <png>` untuk melihat gambar yang dibaca OCR.
-   Setelah Task 12, build DEBUG aplikasi juga punya tombol **Ekspor teks OCR** untuk membuat file `.txt`.
+   Di build Debug, buka detail transaksi lalu tekan lama foto struknya. Menu **Ekspor teks OCR** membagikan file `.txt`.
 2. Bandingkan JSON dengan foto aslinya, lalu koreksi. Isi awalnya cuma tebakan parser.
 3. Hapus data pribadi dari `.txt` dan `.json` **sebelum commit**: nama orang, nomor rekening, nomor telepon, dan nomor kartu. Ganti dengan data palsu yang bentuknya sama, supaya tata letaknya tetap teruji.
 4. Jalankan `swift test --package-path ReceiptKit --filter AccuracyTests`.

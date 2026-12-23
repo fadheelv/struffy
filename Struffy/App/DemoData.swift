@@ -40,7 +40,8 @@ enum DemoData {
             container.mainContext.insert(Transaction(
                 merchant: row.1, date: Calendar.jakarta.date(byAdding: .day, value: -row.0, to: today)!,
                 total: row.2, adminFee: row.3, category: row.4, source: row.5.rawValue,
-                photoFilename: photo, createdAt: .now.addingTimeInterval(-Double(index))))
+                photoFilename: photo, ocrLines: [row.1.uppercased(), "TOTAL \(row.2)"],
+                createdAt: .now.addingTimeInterval(-Double(index))))
         }
         try container.mainContext.save()
         return container

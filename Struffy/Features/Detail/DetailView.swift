@@ -27,15 +27,13 @@ struct DetailView: View {
             VStack(spacing: 20) {
                 if let photo = transaction.photoFilename {
                     ReceiptPhoto(filename: photo, maxHeight: 110).rotationEffect(.degrees(1.5))
+                        #if DEBUG
+                        .modifier(OCRExportMenu(lines: transaction.ocrLines, name: transaction.id.uuidString))
+                        #endif
                 }
                 VStack(alignment: .leading, spacing: 16) {
                     ReceiptForm(draft: $draft, focus: $focus)
                     DashedRule()
-                    #if DEBUG
-                    if !transaction.ocrLines.isEmpty {
-                        OCRExportButton(lines: transaction.ocrLines, name: transaction.id.uuidString)
-                    }
-                    #endif
                     deleteButton
                 }
                 .padding(.horizontal, 20)
@@ -104,26 +102,24 @@ struct DetailView: View {
 }
 
 #if DEBUG
-/// Membagikan baris OCR asli sebagai .txt untuk dijadikan fixture.
-private struct OCRExportButton: View {
+/// Tekan lama foto struk untuk membagikan baris OCR asli sebagai .txt, bahan fixture.
+private struct OCRExportMenu: ViewModifier {
     let lines: [String]
     let name: String
     @State private var file: URL?
 
-    var body: some View {
-        Group {
-            if let file {
-                ShareLink("Ekspor teks OCR", item: file)
-            } else {
-                Text("Teks OCR belum siap").foregroundStyle(.secondary)
+    func body(content: Content) -> some View {
+        content
+            .contextMenu {
+                if let file { ShareLink("Ekspor teks OCR", item: file) }
             }
-        }
-        .task {
-            let url = URL.temporaryDirectory.appendingPathComponent(name + ".txt")
-            if (try? (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)) != nil {
-                file = url
+            .task {
+                guard !lines.isEmpty else { return }
+                let url = URL.temporaryDirectory.appendingPathComponent(name + ".txt")
+                if (try? (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)) != nil {
+                    file = url
+                }
             }
-        }
     }
 }
 #endif
