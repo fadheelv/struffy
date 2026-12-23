@@ -59,8 +59,11 @@ struct SummaryView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 16)
                 .animation(.snappy, value: month)
-                NavigationLink("Cadangan dan ekspor", value: HomeView.Route.data)
-                    .buttonStyle(SecondaryButtonStyle())
+                VStack(spacing: 10) {
+                    NavigationLink("Catat dengan ketuk dua kali", value: HomeView.Route.backTap)
+                    NavigationLink("Cadangan dan ekspor", value: HomeView.Route.data)
+                }
+                .buttonStyle(SecondaryButtonStyle())
                     .padding(.horizontal, 20)
                     .padding(.bottom, 20)
             }

@@ -31,6 +31,14 @@ Kesalahan yang paling berbahaya adalah hasil yang **yakin tapi salah**, karena m
 
 Transaksi tanpa total tidak pernah tersimpan. Aturan ini dijaga di satu tempat (`CaptureCoordinator.save`) yang dipakai aplikasi maupun Share Extension.
 
+## Mencatat dengan ketuk dua kali
+
+Aksi Shortcut "Catat Screenshot" bisa dipasang ke Ketuk Bagian Belakang, jadi bukti bayar tercatat tanpa menyimpan screenshot atau berpindah aplikasi. Pemasangannya manual karena iOS tidak mengizinkan aplikasi melakukannya sendiri. Panduannya ada di bagian bawah Rekap.
+
+- **Tidak pernah langsung menyimpan.** Hasil yang jelas pun menunggu di layar Cek hasil, karena ketukannya bisa tersenggol dan pengguna belum melihat hasil bacanya.
+- **Layar tanpa nominal dibuang.** Kalau tidak, ketukan yang tidak sengaja menumpuk draf dan foto layar yang tidak ada hubungannya dengan belanja.
+- **Memakai alur Share Extension.** `ShareFlow` dipakai keduanya, bedanya hanya `autoSave: false`.
+
 ## Cadangan dan ekspor
 
 Tanpa server dan akun, data di iPhone adalah satu-satunya salinan. Jadi semua catatan, koreksi kategori, dan foto bisa disimpan ke satu file `.struffy`, lalu dipulihkan di iPhone lain.
@@ -118,7 +126,7 @@ xcodegen generate
 xcodebuild test -scheme Struffy -destination "platform=iOS Simulator,name=iPhone 17"
 ```
 
-Kamera dan Share Extension paling baik dicoba di iPhone asli. Di simulator, tombol Foto struk disembunyikan karena pemindai dokumen tidak bisa mengambil gambar di sana.
+Kamera, Share Extension, dan Ketuk Bagian Belakang paling baik dicoba di iPhone asli. Aksi Shortcut-nya sendiri bisa dijalankan dari aplikasi Shortcuts di simulator. Di simulator, tombol Foto struk disembunyikan karena pemindai dokumen tidak bisa mengambil gambar di sana.
 
 Cara menambah fixture dari foto sendiri ada di [README fixture](ReceiptKit/Tests/ReceiptKitTests/Fixtures/README.md).
 

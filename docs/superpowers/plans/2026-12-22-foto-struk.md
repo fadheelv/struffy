@@ -684,8 +684,8 @@ Menunggu screenshot dari pemilik, dengan nama orang dan nomor rekening yang suda
 
 Dikerjakan setelah Task 16, karena hasilnya bergantung pada pembacaan screenshot.
 
-- [ ] **Step 1:** App Intent yang menerima gambar dari Shortcut, memakai ulang alur Share Extension. Hasilnya masuk antrean Cek hasil, tidak langsung tercatat.
-- [ ] **Step 2:** Panduan memasang Back Tap di dalam aplikasi.
+- [x] **Step 1:** App Intent yang menerima gambar dari Shortcut, memakai ulang alur Share Extension. Hasilnya masuk antrean Cek hasil, tidak langsung tercatat.
+- [x] **Step 2:** Panduan memasang Back Tap di dalam aplikasi.
 - [ ] **Step 3:** Verifikasi manual di iPhone. Back Tap tidak ada di simulator.
 
 ### Task 18 (versi 2): Widget layar utama

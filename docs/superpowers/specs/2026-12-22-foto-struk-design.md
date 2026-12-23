@@ -24,7 +24,7 @@ Dipilih **A**. Konsekuensinya, versi 1 belum menjangkau pengguna Android. Input 
 
 ## Alur dan layar
 
-Setiap struk yang dibaca di aplikasi dicek pengguna sebelum disimpan (diubah 23 Desember 2026 atas permintaan pemilik; sebelumnya hasil yang jelas langsung tersimpan). Share Extension tetap langsung menyimpan hasil yang jelas.
+Setiap struk yang dibaca di aplikasi dicek pengguna sebelum disimpan (diubah 23 Desember 2026 atas permintaan pemilik; sebelumnya hasil yang jelas langsung tersimpan). Share Extension tetap langsung menyimpan hasil yang jelas. Aksi Shortcut "Catat Screenshot" (untuk Ketuk Bagian Belakang) selalu menaruh hasilnya di antrean Cek hasil, dan membuang layar tanpa nominal.
 
 1. Pengguna menekan **Foto struk**, memilih screenshot dari galeri, atau membagikan screenshot dari aplikasi pembayaran.
 2. Untuk foto, kamera memotong dan meluruskan struk secara otomatis. Screenshot langsung dibaca.
@@ -38,6 +38,7 @@ Setiap struk yang dibaca di aplikasi dicek pengguna sebelum disimpan (diubah 23 
 | Cek hasil | Foto, toko, tanggal, total, kategori, tombol Simpan |
 | Detail | Ubah atau hapus transaksi, lihat foto asli |
 | Rekap | Total per kategori per bulan |
+| Ketuk dua kali | Panduan memasang aksi Shortcut ke Ketuk Bagian Belakang (ditambahkan 23 Desember 2026) |
 | Data kamu | Cadangan, pemulihan, dan ekspor CSV (ditambahkan 23 Desember 2026) |
 
 ## Aturan baca struk dan data
@@ -71,7 +72,7 @@ Semua dibuat dengan alat bawaan Apple. Logika bacanya dipisah agar bisa diuji ta
 | UI | SwiftUI, iOS 17 ke atas |
 | Kamera dan potong struk | VisionKit document scanner |
 | Baca teks | Vision text recognition, bahasa Indonesia dan Inggris. Blok teks yang sebaris digabung dulu sebelum dibaca aturannya |
-| Input screenshot | PhotosPicker dan Share Extension |
+| Input screenshot | PhotosPicker, Share Extension, dan App Intent untuk Shortcut |
 | Penyimpanan | SwiftData, foto disimpan di perangkat |
 | Logika baca | Paket Swift terpisah. Inputnya teks, outputnya transaksi atau alasan ragu |
 | Uji | Unit test per aturan, plus uji akurasi terhadap kumpulan struk dan screenshot asli |

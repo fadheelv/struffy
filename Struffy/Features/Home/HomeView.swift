@@ -8,7 +8,7 @@ struct HomeView: View {
     @Query(sort: [SortDescriptor(\Transaction.date, order: .reverse), SortDescriptor(\Transaction.createdAt, order: .reverse)])
     private var transactions: [Transaction]
 
-    enum Route: Hashable { case detail(Transaction, isEditing: Bool = false), summary(Date), data }
+    enum Route: Hashable { case detail(Transaction, isEditing: Bool = false), summary(Date), data, backTap }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var path: [Route] = []
@@ -74,6 +74,7 @@ struct HomeView: View {
                     DetailView(transaction: transaction, model: model, isEditing: isEditing)
                 case .summary(let month): SummaryView(month: month)
                 case .data: DataView()
+                case .backTap: BackTapGuide()
                 }
             }
         }

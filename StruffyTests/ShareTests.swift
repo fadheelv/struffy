@@ -91,6 +91,44 @@ final class ShareTests: XCTestCase {
         PhotoStore.delete(draft.photoFilename)
     }
 
+    // Back Tap: hasil yang jelas pun menunggu dicek.
+    func testShortcutNeverSavesByItself() async throws {
+        let message = try await ShareFlow.handle(
+            image, kind: .camera, coordinator: coordinator(receipt), drafts: drafts, autoSave: false)
+        XCTAssertEqual(message, "Toko A \(Rupiah.format(7500)) siap dicek. Buka Struffy untuk menyimpannya.")
+        XCTAssertEqual(try stored().count, 0)
+        let draft = try XCTUnwrap(drafts.first())
+        XCTAssertEqual(draft.reasons, [])
+        PhotoStore.delete(draft.photoFilename)
+    }
+
+    // Ketukan bisa tersenggol di layar apa saja, jadi layar tanpa nominal tidak boleh menumpuk draf dan foto.
+    func testShortcutKeepsNothingWithoutAmount() async throws {
+        let photos = PhotoStore.url(for: "x").deletingLastPathComponent().path
+        let before = (try? FileManager.default.contentsOfDirectory(atPath: photos).count) ?? 0
+        for text in ["Pengaturan\nWi-Fi\nBluetooth", ""] {
+            let message = try await ShareFlow.handle(
+                image, kind: .screenshot, coordinator: coordinator(text), drafts: drafts, autoSave: false)
+            XCTAssertEqual(message, CaptureMessage.noAmount)
+        }
+        XCTAssertNil(drafts.first())
+        XCTAssertEqual((try? FileManager.default.contentsOfDirectory(atPath: photos).count) ?? 0, before)
+    }
+
+    func testShortcutMessageLeavesOutUnreadName() async throws {
+        let message = try await ShareFlow.handle(
+            image, kind: .screenshot, coordinator: coordinator(gopay + "\nGoPay"), drafts: drafts, autoSave: false)
+        XCTAssertEqual(message, "\(Rupiah.format(26000)) siap dicek. Buka Struffy untuk menyimpannya.")
+        PhotoStore.delete(try XCTUnwrap(drafts.first()).photoFilename)
+    }
+
+    func testShortcutKeepsAmbiguousTotalForReview() async throws {
+        let message = try await ShareFlow.handle(
+            image, kind: .camera, coordinator: coordinator(ambiguous), drafts: drafts, autoSave: false)
+        XCTAssertEqual(message, ShareFlow.needsReview)
+        PhotoStore.delete(try XCTUnwrap(drafts.first()).photoFilename)
+    }
+
     func testDuplicateBecomesDraftNotTransaction() async throws {
         _ = try await share(receipt)
         let message = try await share(receipt)
