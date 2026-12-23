@@ -66,6 +66,23 @@ final class PrintedReceiptTests: XCTestCase {
         ])
     }
 
+    /// Struk FamilyMart: "TOTAL PAID" di bawah uang tunai mengulang totalnya, dan potongannya di baris sendiri.
+    func testRepeatedTotalAndDiscountOnItsOwnLine() {
+        for quantity in ["1", "l"] {
+            let receipt = PrintedReceipt(lines: [
+                "FamilyMart", "STORE : ATI", "18/12/2026 10:58 POS ID : 001", "CASHIER: Siti Aminah", "*SALES RECEIPT*",
+                "GuribeeRumputLaut18", "2,000 X 1 2,000", "Aquviva Btl 700ml", "3,500 X \(quantity) 3,500",
+                "Bdl Snack/Bev Free CalbeeFF20g", "-2.000", "TOTAL Rp 3,500", "CASH 3,500", "3,500", "TOTAL PAID Rp 3,500",
+                "ANDA HEMAT 2,000",
+            ], total: 3_500)
+            XCTAssertEqual(receipt?.items, [
+                Row(name: "GuribeeRumputLaut18", quantity: 1, amount: 2_000), Row(name: "Aquviva Btl 700ml", quantity: 1, amount: 3_500),
+                Row(name: "Bdl Snack/Bev Free CalbeeFF20g", amount: -2_000),
+            ])
+            XCTAssertEqual(receipt?.extras, [])
+        }
+    }
+
     func testNothingWhenTheItemsDoNotAddUpOrHaveNoName() throws {
         XCTAssertNil(PrintedReceipt(lines: ["Kopi 20.000", "Roti 15.000", "TOTAL 38.000"], total: 38_000))
         XCTAssertNil(PrintedReceipt(lines: ["Kopi 20.000", "TOTAL 20.000"], total: 25_000))

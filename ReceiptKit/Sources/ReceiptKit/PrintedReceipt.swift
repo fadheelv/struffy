@@ -32,16 +32,22 @@ public struct PrintedReceipt: Equatable {
     private static let calculation = #"^([\d.,]+\s?(kg|g|pcs)?\s?x\b.*|\w?x)$"#
 
     public init?(lines: [String], total: Int) {
-        guard let end = lines.indices.last(where: {
+        // Total bisa tertulis lebih dari sekali, misalnya "TOTAL PAID" di bawah uang tunai. Yang dipakai adalah
+        // baris pertama yang jumlah barang di atasnya cocok.
+        let ends = lines.indices.filter {
             PaperReceiptRules.value(after: PaperReceiptRules.totalLabel, at: $0, in: lines) == total && !lines[$0].matches(Self.subtotal)
-        }) else { return nil }
+        }
+        guard let receipt = ends.lazy.compactMap({ Self(body: lines[..<$0], total: total) }).first else { return nil }
+        self = receipt
+    }
 
+    private init?(body: ArraySlice<String>, total: Int) {
         var isSummary = false
         /// Baris tanpa harga: nama barang berikutnya, atau sambungan nama barang sebelumnya.
         var loose: [String] = []
         /// Harga di baris kode barang, yang nama barangnya baru ada di baris berikutnya.
         var pendingAmount: Int?
-        for original in lines[..<end].map(\.trimmed) {
+        for original in body.map(\.trimmed) {
             let line = original.replacingOccurrences(
                 of: Self.itemCode, with: "", options: [.regularExpression, .caseInsensitive]).trimmed
             if line != original, items.isEmpty { loose = [] }
@@ -176,6 +182,11 @@ public struct PrintedReceipt: Equatable {
 
     /// "x2", "2 x", atau "2" di ujung kanan.
     private static func takeQuantity(from text: inout String) -> Int? {
+        // Angka 1 sering terbaca sebagai huruf l.
+        if let one = text.firstMatch(#"\sx\s?[l|i]$"#) {
+            text = String(text[..<one.lowerBound]).trimmed
+            return 1
+        }
         guard let range = text.firstMatch(#"(x\s?\d{1,2}|(^|\s)\d{1,2}\s?x?)$"#) else { return nil }
         let quantity = Int(text[range].filter(\.isNumber))
         text = String(text[..<range.lowerBound]).trimmed
