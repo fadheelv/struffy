@@ -150,7 +150,8 @@ private struct Smile: Shape {
 
 /// Tulisan nama aplikasi. Hurufnya bulat dan sedikit goyang, supaya sekarakter dengan maskotnya.
 struct Wordmark: View {
-    var size: CGFloat = 32
+    static let headerSize: CGFloat = 32
+    var size = headerSize
     private let letters: [(String, angle: Double, rise: CGFloat)] = [
         ("S", -5, 0), ("t", 3, -0.03), ("r", -2, 0.01), ("u", 4, -0.02), ("f", -3, 0.01), ("f", 3, -0.03), ("y", -4, 0),
     ]

@@ -78,6 +78,10 @@ struct PrinterSlot: View {
 
 /// Badan mesin struk yang memenuhi bagian atas layar, sampai ke belakang jam.
 struct PrinterBody: View {
+    static let height: CGFloat = 200
+    /// Bagian badan mesin di bawah celah.
+    static let lip: CGFloat = 26
+
     var body: some View {
         let shape = UnevenRoundedRectangle(bottomLeadingRadius: 30, bottomTrailingRadius: 30, style: .continuous)
         shape

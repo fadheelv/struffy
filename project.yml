@@ -23,9 +23,11 @@ targets:
     info:
       path: Struffy/Info.plist
       properties:
-        # Layar pembuka langsung biru, supaya tidak ada kilatan putih sebelum mesin struknya tampil.
+        # Layar pembuka sama dengan bingkai pertama OpeningView, jadi perpindahannya tidak terlihat.
         UILaunchScreen:
           UIColorName: LaunchBackground
+          UIImageName: LaunchMascot
+          UIImageRespectsSafeAreaInsets: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.fadhil.struffy

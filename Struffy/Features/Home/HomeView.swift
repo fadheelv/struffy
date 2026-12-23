@@ -16,8 +16,13 @@ struct HomeView: View {
     @State private var scannedImage: CGImage?
     @State private var pickedItem: PhotosPickerItem?
     /// Panjang kertas yang belum keluar dari celah mesin.
-    @State private var unprinted: CGFloat = 420
-    @State private var hasPrinted = false
+    @State private var unprinted = openingFeed
+    /// `nil` setelah pembukaan selesai. Hanya diputar saat aplikasi baru dibuka, bukan saat kembali dari latar belakang.
+    @State private var opening: OpeningView.Step? = .launch
+    @State private var isOpening = true
+    @State private var targets = OpeningView.Targets()
+    /// Lebih tinggi dari layar iPhone mana pun, supaya kertasnya mulai keluar tepat di celah.
+    private static let openingFeed: CGFloat = 900
     @State private var printedLines = 0
     /// Setiap struk selesai tercetak, sinar pemindai menyapu kode batangnya sekali.
     @State private var sweeps = 0
@@ -37,8 +42,13 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, 26)
                     .padding(.bottom, 28)
+                    .mask(alignment: .top) {
+                        // Selama pembukaan, yang keluar dari mesin satu lembar setinggi layar dengan ujung sobek.
+                        if isOpening { TornPaper().frame(height: Self.openingFeed) } else { Rectangle().padding(-700) }
+                    }
                     .offset(y: -unprinted)
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { targets.slot = $0 }
                 .scrollIndicators(.hidden)
                 .overlay(alignment: .top) {
                     // Bayangan bibir celah di atas kertas yang keluar.
@@ -48,7 +58,7 @@ struct HomeView: View {
                         .allowsHitTesting(false)
                 }
                 .background(alignment: .top) {
-                    PrinterBody().frame(height: 200).padding(.top, 26 - 200)
+                    PrinterBody().frame(height: PrinterBody.height).padding(.top, PrinterBody.lip - PrinterBody.height)
                     PrinterSlot().padding(.horizontal, 16).offset(y: -9)
                 }
             }
@@ -64,9 +74,11 @@ struct HomeView: View {
             }
         }
         .task {
-            guard !hasPrinted else { return }
-            hasPrinted = true
-            await feedPaper(420, lines: 14)
+            guard opening == .launch else { return }
+            await open()
+        }
+        .overlay {
+            if let opening { OpeningView(step: opening, targets: targets).transition(.opacity) }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: printedLines)
         // Hasil scan diproses setelah pemindai tertutup, supaya layar Cek hasil bisa langsung tampil.
@@ -105,8 +117,14 @@ struct HomeView: View {
     /// Bagian depan mesin: maskot yang ekspresinya mengikuti keadaan, nama aplikasi, dan tombol Rekap.
     private var printerPanel: some View {
         HStack(spacing: 10) {
+            // Selama pembukaan, maskot dan namanya digambar oleh OpeningView di atas layar ini.
             Mascot(mood: model.isReading ? .reading : model.toast != nil ? .happy : .ready, gaze: gaze)
-            Wordmark().accessibilityAddTraits(.isHeader)
+                .opacity(opening == nil ? 1 : 0)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { targets.mascot = $0 }
+            Wordmark()
+                .accessibilityAddTraits(.isHeader)
+                .opacity(opening == nil ? 1 : 0)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { targets.wordmark = $0 }
             Spacer()
             NavigationLink(value: Route.summary(.now)) {
                 Label("Rekap", systemImage: "chart.bar.fill")
@@ -144,6 +162,26 @@ struct HomeView: View {
                 .shadow(color: Theme.slot.opacity(0.16), radius: 14, y: 6)
                 .padding(.top, isCurrent ? -600 : 0)
         }
+    }
+
+    /// Sapaan singkat, mesin naik ke tempatnya, lalu struknya tercetak. Tombol sudah bisa dipakai sejak mesinnya naik.
+    private func open() async {
+        if reduceMotion {
+            unprinted = 0
+            isOpening = false
+            try? await Task.sleep(for: .milliseconds(250))
+            withAnimation(.easeOut(duration: 0.25)) { opening = nil }
+            return
+        }
+        // Sistem memudarkan layar pembukanya dulu. Maskot diam sebentar, supaya tidak terlihat dobel.
+        try? await Task.sleep(for: .milliseconds(300))
+        withAnimation(.spring(duration: 0.4, bounce: 0.4)) { opening = .greeting }
+        try? await Task.sleep(for: .milliseconds(600))
+        withAnimation(.spring(duration: 0.5, bounce: 0.12)) { opening = .landing }
+        try? await Task.sleep(for: .milliseconds(480))
+        withAnimation(.easeOut(duration: 0.12)) { opening = nil }
+        await feedPaper(Self.openingFeed, lines: 16)
+        isOpening = false
     }
 
     /// Mengeluarkan kertas baris demi baris, tersendat seperti printer kasir.
