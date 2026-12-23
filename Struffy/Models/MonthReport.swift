@@ -52,6 +52,13 @@ struct MonthReport: Identifiable {
             .map { MonthReport(groups[$0] ?? [], month: $0, today: today) }
     }
 
+    /// Isi satu kategori di Rekap, terbesar dulu. Kalau sama, yang terbaru dulu.
+    func transactions(in category: String) -> [Transaction] {
+        transactions
+            .filter { $0.category == category }
+            .sorted { ($0.spent, $0.date, $0.createdAt) > ($1.spent, $1.date, $1.createdAt) }
+    }
+
     var days: [(date: Date, transactions: [Transaction])] {
         Dictionary(grouping: transactions, by: \.date)
             .map { (date: $0.key, transactions: $0.value) }

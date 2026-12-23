@@ -8,7 +8,7 @@ struct HomeView: View {
     @Query(sort: [SortDescriptor(\Transaction.date, order: .reverse), SortDescriptor(\Transaction.createdAt, order: .reverse)])
     private var transactions: [Transaction]
 
-    private enum Route: Hashable { case detail(Transaction), summary(Date) }
+    enum Route: Hashable { case detail(Transaction), summary(Date) }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var path: [Route] = []

@@ -120,7 +120,7 @@ struct DaySection<Destination: Hashable>: View {
     }
 }
 
-private struct RowButtonStyle: ButtonStyle {
+struct RowButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.opacity(configuration.isPressed ? 0.45 : 1)
     }

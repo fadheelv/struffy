@@ -102,6 +102,17 @@ final class SummaryTests: XCTestCase {
         XCTAssertEqual(SharedStore.directory(groupURL: nil), URL.applicationSupportDirectory)
     }
 
+    func testCategoryTransactionsStartWithTheLargest() {
+        let small = transaction("Transportasi", 18_000, day: 20)
+        let older = transaction("Transportasi", 50_000, day: 3), newer = transaction("Transportasi", 50_000, day: 9)
+        // Biaya admin ikut dihitung, sama seperti jumlah kategorinya.
+        let withFee = transaction("Transportasi", 49_500, adminFee: 1_000)
+        let others = [transaction("Tagihan", 90_000), transaction("Transportasi", 70_000, month: 11)]
+        let report = MonthReport([small, older, newer, withFee] + others, month: small.date)
+        XCTAssertEqual(report.transactions(in: "Transportasi").map(\.id), [withFee, newer, older, small].map(\.id))
+        XCTAssertTrue(report.transactions(in: "Lainnya").isEmpty)
+    }
+
     func testEveryCategoryHasItsOwnIcon() {
         let icons = Categorizer.all.map(StruffyIcon.init(category:))
         XCTAssertEqual(Set(icons).count, Categorizer.all.count)
