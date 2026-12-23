@@ -83,6 +83,13 @@ final class PrintedReceiptTests: XCTestCase {
         }
     }
 
+    /// Di iPhone, nilai pembulatan bisa terbaca di baris sebelum labelnya.
+    func testRoundingSplitFromItsLabel() {
+        let lines = ["Nasi Goreng 1 51,819", "Thai Tea 3 65,457", "ITEMS: 4 117,276", "Pb1 10% 11,729", "Before Rounding 129,005", "-5", "Rounding", "Total 129,000"]
+        XCTAssertEqual(PrintedReceipt(lines: lines, total: 129_000)?.extras, [Row(name: "Pb1 10%", amount: 11_729), Row(name: "Pembulatan", amount: -5)])
+        XCTAssertNil(PrintedReceipt(lines: lines.filter { !$0.contains("ounding") }, total: 129_000))
+    }
+
     func testNothingWhenTheItemsDoNotAddUpOrHaveNoName() throws {
         XCTAssertNil(PrintedReceipt(lines: ["Kopi 20.000", "Roti 15.000", "TOTAL 38.000"], total: 38_000))
         XCTAssertNil(PrintedReceipt(lines: ["Kopi 20.000", "TOTAL 20.000"], total: 25_000))

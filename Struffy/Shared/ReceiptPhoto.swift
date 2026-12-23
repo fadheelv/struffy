@@ -35,11 +35,11 @@ struct ReceiptPhoto: View {
     }
 }
 
-/// Isi struk yang dicetak ulang dengan huruf mesin kasir. Diketuk untuk membuka foto aslinya.
+/// Struk digital dengan huruf mesin kasir. Diketuk untuk membuka foto aslinya.
+/// Tanpa `receipt`, isinya hanya data transaksi yang sudah dicek pengguna.
 struct PrintedReceiptCard: View {
-    let receipt: PrintedReceipt
-    let merchant: String
-    let total: Int
+    let receipt: PrintedReceipt?
+    let transaction: Transaction
     let photo: String
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .footnote) private var size = 13.5
@@ -49,14 +49,27 @@ struct PrintedReceiptCard: View {
     var body: some View {
         Button { isZoomed = image != nil } label: {
             VStack(alignment: .leading, spacing: 6) {
-                Text(merchant.uppercased()).padding(.bottom, 12)
-                rows(receipt.items)
+                Text(transaction.merchant.uppercased())
+                if let receipt {
+                    rows(receipt.items).padding(.top, 12)
+                } else {
+                    Text(transaction.date.fullTitle)
+                }
                 Line().stroke(style: StrokeStyle(lineWidth: 1.2, dash: [6, 3])).frame(height: 1.2).padding(.vertical, 5)
-                if !receipt.extras.isEmpty {
+                if let receipt, !receipt.extras.isEmpty {
                     row(.init(name: "SUBTOTAL", amount: receipt.items.reduce(0) { $0 + $1.amount }))
                     rows(receipt.extras)
                 }
-                row(.init(name: "TOTAL", amount: total)).font(typewriter(.bold))
+                if let fee = transaction.adminFee {
+                    row(.init(name: "HARGA", amount: transaction.total))
+                    row(.init(name: "BIAYA ADMIN", amount: fee))
+                }
+                row(.init(name: "TOTAL", amount: transaction.spent)).font(typewriter(.bold))
+                if receipt == nil, image != nil {
+                    Text(Theme.sourceName(transaction.source) == nil
+                        ? "Rincian barang tidak terbaca lengkap. Ketuk untuk melihat foto asli." : "Ketuk untuk melihat foto asli.")
+                        .padding(.top, 12)
+                }
             }
             .font(typewriter(.medium))
             .foregroundStyle(.black)
@@ -76,7 +89,7 @@ struct PrintedReceiptCard: View {
     private func typewriter(_ weight: UIFont.Weight) -> Font { Font(UIFont.monospacedSystemFont(ofSize: size, weight: weight)) }
 
     private func rows(_ rows: [PrintedReceipt.Row]) -> some View {
-        ForEach(rows.indices, id: \.self) { row(rows[$0]) }
+        VStack(spacing: 6) { ForEach(rows.indices, id: \.self) { row(rows[$0]) } }
     }
 
     private func row(_ row: PrintedReceipt.Row) -> some View {

@@ -94,13 +94,7 @@ struct DetailView: View {
         fact("Dicatat dari") { Text(Theme.sourceName(transaction.source) ?? paperOrScreenshot) }
         if let photo = transaction.photoFilename {
             DashedRule()
-            Group {
-                if let printed {
-                    PrintedReceiptCard(receipt: printed, merchant: transaction.merchant, total: transaction.total, photo: photo)
-                } else {
-                    ReceiptPhoto(filename: photo, maxHeight: 280)
-                }
-            }
+            PrintedReceiptCard(receipt: printed, transaction: transaction, photo: photo)
             .padding(.vertical, 12)
             #if DEBUG
             .modifier(OCRExportMenu(lines: transaction.ocrLines, name: transaction.id.uuidString))

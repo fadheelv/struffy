@@ -22,6 +22,8 @@ public struct PrintedReceipt: Equatable {
 
     /// Selisih yang wajar karena struk membulatkan angka desimal.
     private static let tolerance = 2
+    /// Pembulatan selalu lebih kecil dari koin Rp100.
+    private static let smallestCoin = 100
     private static let subtotal = #"\bsub[\s-]*total|\btotal\s+(item|food|beverage|makanan|minuman)|^\W*items?\b|before rounding"#
     private static let extra = #"\b(pb\s?1|pb10|ppn|pajak|tax|service|charge|rounding|pembulatan|disc|discount|diskon)\b"#
     private static let ignored = #"\b(npwp|telp|tlp|hp|kasir|cashier|qris|debit|kredit|card|tunai|cash|gopay|go pay|ovo|dana|no|nota|bill|order|receipt|date|tgl|tanggal)\b"#
@@ -94,7 +96,14 @@ public struct PrintedReceipt: Equatable {
             loose = []
             if isSummary || line.matches(Self.extra) { extras.append(row) } else { items.append(row) }
         }
-        guard !items.isEmpty, balance(to: total) else { return nil }
+        guard !items.isEmpty else { return nil }
+        if !balance(to: total) {
+            let rest = total - (items + extras).reduce(0) { $0 + $1.amount }
+            guard abs(rest) < Self.smallestCoin, body.contains(where: { $0.matches("rounding|pembulatan") }),
+                  !extras.contains(where: { $0.name.matches("rounding|pembulatan") }) else { return nil }
+            extras.append(Row(name: "Pembulatan", amount: rest))
+        }
+
     }
 
     private mutating func continueLastName(with loose: some Collection<String>) {
