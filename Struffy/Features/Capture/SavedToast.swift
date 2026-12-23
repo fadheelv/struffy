@@ -32,7 +32,7 @@ struct SavedToast: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 16)
         .paper()
-        // Di mode gelap kertasnya sewarna struk di belakangnya, jadi tepinya digaris.
+        // Kertasnya sewarna struk di belakangnya, jadi tepinya digaris.
         .overlay(TornPaper(edges: [.top, .bottom]).stroke(Theme.rule.opacity(0.7)))
         .compositingGroup()
         .shadow(color: .black.opacity(0.28), radius: 14, y: 6)

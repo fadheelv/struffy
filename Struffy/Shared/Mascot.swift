@@ -104,7 +104,6 @@ struct Mascot: View {
         .frame(height: 24 * unit)
     }
 
-    // Maskotnya tetap kertas putih di mode gelap.
     private static let ink = Color(red: 0.07, green: 0.09, blue: 0.16)
     private static let shade = Color(red: 0.88, green: 0.92, blue: 1)
     private static let blush = Color(red: 1, green: 0.62, blue: 0.58)

@@ -25,6 +25,7 @@ targets:
       properties:
         # Bagian atas semua layar biru. Tanpa ini jam dan baterai sempat hitam saat berpindah layar.
         UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIUserInterfaceStyle: Light
         UIViewControllerBasedStatusBarAppearance: false
         # Layar pembuka sama dengan bingkai pertama OpeningView, jadi perpindahannya tidak terlihat.
         UILaunchScreen:
@@ -69,6 +70,7 @@ targets:
       path: StruffyShare/Info.plist
       properties:
         CFBundleDisplayName: Struffy
+        UIUserInterfaceStyle: Light
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController

@@ -2,43 +2,44 @@ import ReceiptKit
 import SwiftUI
 import UIKit
 
+/// Aplikasinya selalu mode terang (`UIUserInterfaceStyle` di project.yml), jadi tiap warna cuma punya satu nilai.
 enum Theme {
     /// Latar layar dari atas ke bawah.
-    static let top = Color.theme(0x2A5FEB, 0x101B3A)
-    static let middle = Color.theme(0x8DB4FF, 0x0D142A)
-    static let bottom = Color.theme(0xEDF3FF, 0x0A0F1E)
+    static let top = Color.theme(0x2A5FEB)
+    static let middle = Color.theme(0x8DB4FF)
+    static let bottom = Color.theme(0xEDF3FF)
     /// Badan mesin struk: sisi yang kena cahaya, badannya, dan bibir bawahnya.
-    static let machineLight = Color.theme(0x4B80FF, 0x2A3F7C)
-    static let machine = Color.theme(0x1D4FDD, 0x17244C)
-    static let machineEdge = Color.theme(0x1238A8, 0x0B1229)
-    static let slot = Color.theme(0x0B1F5C, 0x03050B)
-    static let button = Color.theme(0x1F54E6, 0x3566EA)
+    static let machineLight = Color.theme(0x4B80FF)
+    static let machine = Color.theme(0x1D4FDD)
+    static let machineEdge = Color.theme(0x1238A8)
+    static let slot = Color.theme(0x0B1F5C)
+    static let button = Color.theme(0x1F54E6)
     /// Tautan dan pilihan di atas kertas.
-    static let accent = Color.theme(0x1F54E6, 0x8FB0FF)
-    /// Sinar pemindai, sama di kedua mode.
-    static let laser = Color.theme(0xFF2D46, 0xFF4D62)
+    static let accent = Color.theme(0x1F54E6)
+    /// Sinar pemindai.
+    static let laser = Color.theme(0xFF2D46)
 
-    static let paper = Color.theme(0xFFFFFF, 0x1B2338)
+    static let paper = Color.theme(0xFFFFFF)
     /// Belum tercatat, masih perlu dicek.
-    static let draftPaper = Color.theme(0xFFF9E8, 0x2B2719)
-    static let ink = Color.theme(0x121828, 0xF1F4FB)
-    static let fadedInk = Color.theme(0x5A6478, 0xA5B0C6)
-    static let rule = Color.theme(0xCBD2E0, 0x46516B)
+    static let draftPaper = Color.theme(0xFFF9E8)
+    static let ink = Color.theme(0x121828)
+    static let fadedInk = Color.theme(0x5A6478)
+    static let rule = Color.theme(0xCBD2E0)
     /// Stabilo di isian yang ragu, dan tinta peringatannya.
-    static let highlighter = Color.theme(0xFFE27A, 0x6B5510)
-    static let warning = Color.theme(0x8A4600, 0xFFCF6B)
-    static let danger = Color.theme(0xC22536, 0xFF8E98)
+    static let highlighter = Color.theme(0xFFE27A)
+    static let warning = Color.theme(0x8A4600)
+    static let danger = Color.theme(0xC22536)
 
     /// Satu warna tetap per kategori di semua layar.
     /// Biru dan ungu, juga hijau dan abu-abu, mirip bagi sebagian orang buta warna, jadi warna selalu ditemani ikon atau nama.
     static func color(for category: String) -> Color {
         switch category {
-        case "Makan & Minum": .theme(0xF0642F, 0xEE7245)
-        case "Belanja Harian": .theme(0x2F6BFF, 0x5C8DFF)
-        case "Belanja Barang": .theme(0xB80A9B, 0xC723AC)
-        case "Transportasi": .theme(0x0E9384, 0x1FA595)
-        case "Tagihan": .theme(0x8B5CF6, 0xA07BFA)
-        default: .theme(0x7B8599, 0x8A95AB)
+        case "Makan & Minum": .theme(0xF0642F)
+        case "Belanja Harian": .theme(0x2F6BFF)
+        case "Belanja Barang": .theme(0xB80A9B)
+        case "Transportasi": .theme(0x0E9384)
+        case "Tagihan": .theme(0x8B5CF6)
+        default: .theme(0x7B8599)
         }
     }
 
@@ -56,8 +57,8 @@ enum Theme {
 }
 
 extension Color {
-    fileprivate static func theme(_ light: UInt32, _ dark: UInt32) -> Color {
-        Color(uiColor: UIColor { UIColor(hex: $0.userInterfaceStyle == .dark ? dark : light) })
+    fileprivate static func theme(_ hex: UInt32) -> Color {
+        Color(uiColor: UIColor(hex: hex))
     }
 }
 

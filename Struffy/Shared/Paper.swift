@@ -163,15 +163,12 @@ struct CounterBackground: View {
 }
 
 private struct CounterScreen: ViewModifier {
-    @Environment(\.self) private var environment
-
     func body(content: Content) -> some View {
-        // Bar dipaksa gelap supaya teksnya putih. Warnanya dikunci dulu, supaya tidak ikut berubah.
-        let top = Color(Theme.top.resolve(in: environment))
         content
             .background(CounterBackground())
-            .toolbarBackground(top, for: .navigationBar)
+            .toolbarBackground(Theme.top, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
+            // Hanya supaya teks bar-nya putih.
             .toolbarColorScheme(.dark, for: .navigationBar)
     }
 }

@@ -11,6 +11,7 @@ final class ShareViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        overrideUserInterfaceStyle = .light
         let host = UIHostingController(rootView: ShareView(status: status) { [weak self] in self?.finish() })
         addChild(host)
         host.view.frame = view.bounds
