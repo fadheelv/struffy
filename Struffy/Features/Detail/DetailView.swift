@@ -7,6 +7,7 @@ struct DetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: ReceiptDraft
     @State private var problem: String?
+    @FocusState private var focus: ReceiptForm.Field?
     @State private var asksToDelete = false
     @State private var isDeleted = false
 
@@ -28,7 +29,7 @@ struct DetailView: View {
                     ReceiptPhoto(filename: photo, maxHeight: 110).rotationEffect(.degrees(1.5))
                 }
                 VStack(alignment: .leading, spacing: 16) {
-                    ReceiptForm(draft: $draft)
+                    ReceiptForm(draft: $draft, focus: $focus)
                     DashedRule()
                     #if DEBUG
                     if !transaction.ocrLines.isEmpty {
@@ -44,15 +45,17 @@ struct DetailView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
+            .contentShape(Rectangle())
+            .onTapGesture { focus = nil }
         }
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if hasChanges {
-                CounterBar { Button("Simpan", action: save).buttonStyle(PrimaryButtonStyle()) }
+            if hasChanges || focus != nil {
+                ReceiptFormBar(focus: $focus, save: save)
                     .transition(.move(edge: .bottom))
             }
         }
-        .animation(.snappy, value: hasChanges)
+        .animation(.snappy, value: hasChanges || focus != nil)
         .counterScreen()
         .navigationTitle("Detail")
         .navigationBarTitleDisplayMode(.inline)

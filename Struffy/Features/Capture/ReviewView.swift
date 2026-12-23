@@ -11,6 +11,7 @@ struct ReviewView: View {
     /// Dicatat saat layar dibuka, karena hitungan di model sudah kosong saat layar ini menutup.
     @State private var position: (number: Int, count: Int)
     @State private var problem: String?
+    @FocusState private var focus: ReceiptForm.Field?
     @State private var asksAboutDuplicate = false
 
     init(pending: CaptureModel.Pending, model: CaptureModel) {
@@ -33,7 +34,7 @@ struct ReviewView: View {
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(Theme.warning)
                         }
-                        ReceiptForm(draft: $draft, reasons: pending.reasons)
+                        ReceiptForm(draft: $draft, reasons: pending.reasons, focus: $focus)
                     }
                     .padding(.horizontal, 20)
                     .padding(.vertical, 22)
@@ -41,10 +42,12 @@ struct ReviewView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 16)
+                .contentShape(Rectangle())
+                .onTapGesture { focus = nil }
             }
             .scrollIndicators(.hidden)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                CounterBar { Button("Simpan") { save() }.buttonStyle(PrimaryButtonStyle()) }
+                ReceiptFormBar(focus: $focus) { save() }
             }
             .counterScreen()
             .navigationTitle(isBatch ? "Cek struk \(position.number) dari \(position.count)" : "Cek hasil")

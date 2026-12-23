@@ -4,8 +4,12 @@ import SwiftUI
 /// Isian transaksi di atas kertas, untuk layar Cek hasil dan Detail.
 /// Isian yang ragu diberi stabilo, dan alasannya tampil tepat di bawahnya.
 struct ReceiptForm: View {
+    enum Field { case total, merchant, adminFee }
+
     @Binding var draft: ReceiptDraft
     var reasons: [ReviewReason] = []
+    /// Dipegang layarnya, supaya tombol di bawah tahu kapan keyboard terbuka.
+    let focus: FocusState<Field?>.Binding
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -14,11 +18,14 @@ struct ReceiptForm: View {
             merchant
             date
             if draft.adminFee != nil {
-                row("Biaya admin") { amountField("Biaya admin", $draft.adminFee).multilineTextAlignment(.trailing) }
+                row("Biaya admin") { amountField("Biaya admin", $draft.adminFee).focused(focus, equals: .adminFee).multilineTextAlignment(.trailing) }
             }
             DashedRule()
             category
         }
+        // Memilih tanggal atau kategori berarti mengetiknya sudah selesai.
+        .onChange(of: draft.category) { focus.wrappedValue = nil }
+        .onChange(of: draft.date) { focus.wrappedValue = nil }
     }
 
     // MARK: Isian
@@ -27,6 +34,7 @@ struct ReceiptForm: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Total").font(.subheadline.weight(.medium)).foregroundStyle(Theme.fadedInk)
             amountField("Total", $draft.total, placeholder: "Isi total")
+                .focused(focus, equals: .total)
                 .receiptTotal(size: 76)
                 .minimumScaleFactor(0.5)
                 .highlighted(draft.total == nil && isTotalDoubtful)
@@ -35,7 +43,10 @@ struct ReceiptForm: View {
                 warning("Ada beberapa total di struk ini. Pilih yang benar.")
                 FlowLayout {
                     ForEach(candidates, id: \.self) { value in
-                        ChoiceChip(isSelected: draft.total == value) { draft.total = value } label: {
+                        ChoiceChip(isSelected: draft.total == value) {
+                            draft.total = value
+                            focus.wrappedValue = nil
+                        } label: {
                             Text(Rupiah.format(value)).monospacedDigit()
                         }
                         .accessibilityHint("Pakai sebagai total")
@@ -49,6 +60,8 @@ struct ReceiptForm: View {
         VStack(alignment: .leading, spacing: 8) {
             row("Toko") {
                 TextField(ReceiptDraft.unnamedMerchant, text: $draft.merchant, prompt: prompt(ReceiptDraft.unnamedMerchant))
+                    .focused(focus, equals: .merchant)
+                    .submitLabel(.done)
                     .accessibilityLabel("Toko")
                     .multilineTextAlignment(.trailing)
             }
@@ -125,6 +138,23 @@ struct ReceiptForm: View {
         ), prompt: prompt(placeholder))
         .accessibilityLabel(title)
         .keyboardType(.numberPad)
+    }
+}
+
+/// Tombol bawah untuk layar yang memakai `ReceiptForm`. Papan angka iPhone tidak punya tombol Return,
+/// jadi selama mengetik tombolnya menjadi Selesai. Simpan kembali setelah semua isian terlihat lagi.
+struct ReceiptFormBar: View {
+    let focus: FocusState<ReceiptForm.Field?>.Binding
+    let save: () -> Void
+
+    var body: some View {
+        CounterBar {
+            if focus.wrappedValue != nil {
+                Button("Selesai") { focus.wrappedValue = nil }.buttonStyle(SecondaryButtonStyle())
+            } else {
+                Button("Simpan", action: save).buttonStyle(PrimaryButtonStyle())
+            }
+        }
     }
 }
 
