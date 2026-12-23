@@ -11,6 +11,15 @@ final class CategorizerTests: XCTestCase {
         XCTAssertEqual(c.category(for: "Toko Budi"), "Lainnya")
         XCTAssertEqual(c.category(for: "Apotek Tolong"), "Lainnya")   // "tol" harus kata utuh
     }
+    func testGoodsAreNotGroceries() {
+        let c = Categorizer(memory: [:])
+        for merchant in ["UNIQLO GRAND INDONESIA", "Miniso Dago", "ACE HARDWARE", "AZKO Bandung", "MR. D.I.Y. Cimahi", "H&M", "Gramedia Merdeka"] {
+            XCTAssertEqual(c.category(for: merchant), "Belanja Barang", merchant)
+        }
+        XCTAssertEqual(c.category(for: "Warung Matahari"), "Makan & Minum")
+        XCTAssertEqual(c.category(for: "Toko Informasi"), "Lainnya")   // "informa" harus kata utuh
+        XCTAssertEqual(Categorizer.all.last, "Lainnya")
+    }
     func testMemoryWins() {
         let c = Categorizer(memory: [Categorizer.key(for: "Toko Budi"): "Belanja Harian"])
         XCTAssertEqual(c.category(for: "  TOKO BUDI "), "Belanja Harian")

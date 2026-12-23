@@ -11,6 +11,8 @@ struct ReceiptForm: View {
     /// Dipegang layarnya, supaya tombol di bawah tahu kapan keyboard terbuka.
     let focus: FocusState<Field?>.Binding
 
+    @ScaledMetric(relativeTo: .caption) private var tileWidth: CGFloat = 92
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             total
@@ -92,15 +94,10 @@ struct ReceiptForm: View {
     private var category: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Kategori").foregroundStyle(Theme.fadedInk)
-            FlowLayout {
+            // Tiga kolom supaya keenam pilihan terlihat sekaligus. Dengan teks besar kolomnya berkurang sendiri.
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: 8)], spacing: 8) {
                 ForEach(Categorizer.all, id: \.self) { name in
-                    ChoiceChip(isSelected: draft.category == name, color: Theme.color(for: name)) {
-                        draft.category = name
-                    } label: {
-                        Label { Text(name) } icon: {
-                            StruffyGlyph(StruffyIcon(category: name), size: 21)
-                        }
-                    }
+                    CategoryTile(name: name, isSelected: draft.category == name) { draft.category = name }
                 }
             }
         }
@@ -148,6 +145,32 @@ struct ReceiptFormBar: View {
                 Button("Simpan", action: save).buttonStyle(PrimaryButtonStyle())
             }
         }
+    }
+}
+
+private struct CategoryTile: View {
+    let name: String
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 16)
+        Button(action: action) {
+            VStack(spacing: 5) {
+                StruffyGlyph(StruffyIcon(category: name), size: 26)
+                Text(name).font(.caption.weight(.semibold)).multilineTextAlignment(.center)
+            }
+            .foregroundStyle(isSelected ? .white : Theme.ink)
+            .padding(.horizontal, 4)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity, minHeight: 66)
+            .background { if isSelected { shape.fill(Theme.color(for: name)) } }
+            .overlay { if !isSelected { shape.stroke(Theme.fadedInk.opacity(0.6)) } }
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: isSelected) { _, new in new }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

@@ -4,7 +4,7 @@ import SwiftUI
 /// Satu warna penuh tanpa bagian transparan, supaya kontrasnya tetap kuat di ukuran kecil dan bisa diwarnai seperti teks.
 /// Wajah sengaja hanya milik maskot.
 enum StruffyIcon: CaseIterable {
-    case food, groceries, transport, bill, other
+    case food, groceries, goods, transport, bill, other
     case camera, screenshot, report
     /// Label harga, untuk langkah memilih kategori.
     case category
@@ -13,6 +13,7 @@ enum StruffyIcon: CaseIterable {
         switch category {
         case "Makan & Minum": self = .food
         case "Belanja Harian": self = .groceries
+        case "Belanja Barang": self = .goods
         case "Transportasi": self = .transport
         case "Tagihan": self = .bill
         default: self = .other
@@ -34,6 +35,7 @@ struct StruffyIconShape: Shape {
         switch icon {
         case .food: bowl.union(steam)
         case .groceries: bag.union(shopping)
+        case .goods: tote
         case .transport: car
         case .bill: bill
         case .other: other
@@ -100,6 +102,26 @@ struct StruffyIconShape: Shape {
             $0.addQuadCurve(to: CGPoint(x: 15.6, y: 4.4), control: CGPoint(x: 18.6, y: 4.2))
         }
         return bread.union(Self.circle(15.4, 8.2, 3.3)).union(leaf).subtracting(Self.soft(bagOutline, 3.4))
+    }
+
+    // MARK: Belanja Barang
+
+    /// Tas belanja toko. Talinya menyambung ke badan tas supaya tidak terbaca sebagai gembok.
+    private var tote: Path {
+        let body = Path {
+            $0.addLines([CGPoint(x: 4.8, y: 8), CGPoint(x: 19.2, y: 8), CGPoint(x: 20.6, y: 21), CGPoint(x: 3.4, y: 21)])
+            $0.closeSubpath()
+        }
+        func strap(from y: CGFloat) -> Path {
+            Path {
+                $0.move(to: CGPoint(x: 8.2, y: y))
+                $0.addLine(to: CGPoint(x: 8.2, y: 6.2))
+                $0.addArc(center: CGPoint(x: 12, y: 6.2), radius: 3.8, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
+                $0.addLine(to: CGPoint(x: 15.8, y: y))
+            }
+        }
+        let front = Self.soft(body, 2)
+        return front.subtracting(Self.line(strap(from: 11.6), 1.8)).union(Self.line(strap(from: 7), 1.8).subtracting(front))
     }
 
     // MARK: Transportasi

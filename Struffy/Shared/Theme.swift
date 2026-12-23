@@ -29,11 +29,13 @@ enum Theme {
     static let warning = Color.theme(0x8A4600, 0xFFCF6B)
     static let danger = Color.theme(0xC22536, 0xFF8E98)
 
-    /// Satu warna tetap per kategori di semua layar. Sudah dicek bisa dibedakan pada buta warna, terang dan gelap.
+    /// Satu warna tetap per kategori di semua layar.
+    /// Biru dan ungu, juga hijau dan abu-abu, mirip bagi sebagian orang buta warna, jadi warna selalu ditemani icon atau nama.
     static func color(for category: String) -> Color {
         switch category {
         case "Makan & Minum": .theme(0xF0642F, 0xEE7245)
         case "Belanja Harian": .theme(0x2F6BFF, 0x5C8DFF)
+        case "Belanja Barang": .theme(0xB80A9B, 0xC723AC)
         case "Transportasi": .theme(0x0E9384, 0x1FA595)
         case "Tagihan": .theme(0x8B5CF6, 0xA07BFA)
         default: .theme(0x7B8599, 0x8A95AB)

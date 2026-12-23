@@ -66,7 +66,7 @@ Aplikasinya dibayangkan sebagai mesin struk di meja kasir, karena struk adalah b
 - **Kertas kuning dan stabilo untuk hasil ragu.** Seperti salinan nota, hasil yang belum tercatat tampil di kertas kuning, dan hanya isian yang ragu yang distabilo. Kertasnya jadi putih setelah disimpan.
 - **Biru di atas, kertas putih di tengah.** Latar biru bergradasi ke hampir putih, supaya struk dan tombol jadi yang paling jelas. Kuning hanya dipakai untuk hal yang perlu dicek, jadi artinya tidak pernah rancu. Semua warna ada di `Theme.swift`.
 - **Tanpa aset atau font tambahan.** Gerigi kertas, kode batang, dan celah mesin digambar dengan `Shape` dan `Canvas`. Angka besarnya SF Pro versi rapat.
-- **Aksesibel.** Warna kategori dicek untuk buta warna di mode terang dan gelap dan selalu ditemani ikon atau nama. Teks mengikuti Dynamic Type, dan animasi cetak dilewati kalau Reduce Motion aktif.
+- **Aksesibel.** Warna kategori selalu ditemani ikon atau nama, karena biru dan ungu mirip bagi sebagian orang buta warna. Teks mengikuti Dynamic Type, dan animasi cetak dilewati kalau Reduce Motion aktif.
 
 Untuk melihatnya dengan data contoh yang tidak menyentuh database, jalankan build Debug dengan argumen `-contoh` (tambah `-ragu`, `-kosong`, atau `-tersimpan` untuk keadaan lain).
 

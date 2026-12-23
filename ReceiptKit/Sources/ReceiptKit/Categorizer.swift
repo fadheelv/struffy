@@ -1,7 +1,8 @@
 import Foundation
 
 public struct Categorizer {
-    public static let all = ["Makan & Minum", "Belanja Harian", "Transportasi", "Tagihan", "Lainnya"]
+    /// Belanja Harian untuk yang habis dipakai, Belanja Barang untuk yang dipakai lama.
+    public static let all = ["Makan & Minum", "Belanja Harian", "Belanja Barang", "Transportasi", "Tagihan", "Lainnya"]
 
     /// Dicek berurutan, per kata utuh, supaya "tol" tidak cocok dengan "Tolong".
     private static let keywords: [(category: String, words: String)] = [
@@ -9,6 +10,8 @@ public struct Categorizer {
         ("Makan & Minum", "kopi|cafe|coffee|resto|warung|bakso|mcd|kfc|starbucks|kenangan|janji jiwa"),
         ("Transportasi", "spbu|pertamina|shell|grab|gojek|krl|mrt|parkir|tol"),
         ("Tagihan", "pln|pdam|indihome|telkomsel|bpjs"),
+        // Marketplace sengaja tidak ada, karena isinya bisa apa saja, termasuk pulsa dan makanan.
+        ("Belanja Barang", #"uniqlo|h&m|zara|matahari|miniso|mr\.? ?d\.?i\.?y|ace hardware|azko|ikea|informa|gramedia|erafone|ibox|electronic city|decathlon|sociolla"#),
     ]
 
     private let memory: [String: String]
