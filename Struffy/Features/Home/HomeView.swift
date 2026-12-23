@@ -133,7 +133,7 @@ struct HomeView: View {
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { targets.wordmark = $0 }
             Spacer()
             NavigationLink(value: Route.summary(.now)) {
-                Label("Rekap", systemImage: "chart.bar.fill")
+                Label { Text("Rekap") } icon: { StruffyGlyph(.report, size: 18) }
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
                     .padding(.horizontal, 14)
@@ -258,13 +258,20 @@ struct HomeView: View {
 
     private var scanButton: some View {
         Button { isScanning = true } label: {
-            Label(lastWasCamera && model.toast != nil ? "Foto lagi" : "Foto struk", systemImage: "camera.fill").lineLimit(1)
+            Label {
+                Text(lastWasCamera && model.toast != nil ? "Foto lagi" : "Foto struk")
+            } icon: {
+                StruffyGlyph(.camera, size: 22)
+            }
+            .lineLimit(1)
         }
             .buttonStyle(PrimaryButtonStyle())
     }
 
     private func screenshotPicker(_ title: String) -> some View {
-        PhotosPicker(selection: $pickedItem, matching: .images) { Label(title, systemImage: "photo.fill").lineLimit(1) }
+        PhotosPicker(selection: $pickedItem, matching: .images) {
+            Label { Text(title) } icon: { StruffyGlyph(.screenshot, size: 22) }.lineLimit(1)
+        }
             .accessibilityLabel("Pilih screenshot")
     }
 

@@ -29,16 +29,6 @@ enum Theme {
     static let warning = Color.theme(0x8A4600, 0xFFCF6B)
     static let danger = Color.theme(0xC22536, 0xFF8E98)
 
-    static func icon(for category: String) -> String {
-        switch category {
-        case "Makan & Minum": "fork.knife"
-        case "Belanja Harian": "basket.fill"
-        case "Transportasi": "car.fill"
-        case "Tagihan": "bolt.fill"
-        default: "tag.fill"
-        }
-    }
-
     /// Satu warna tetap per kategori di semua layar. Sudah dicek bisa dibedakan pada buta warna, terang dan gelap.
     static func color(for category: String) -> Color {
         switch category {

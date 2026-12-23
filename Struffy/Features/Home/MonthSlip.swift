@@ -168,9 +168,9 @@ private struct TransactionRow: View {
 /// Isi struk pertama sebelum ada catatan: cara pakai, bukan halaman kosong.
 struct FirstSteps: View {
     private let steps = [
-        ("camera.fill", "Makan & Minum", "Foto struk kertas, atau pilih screenshot bukti bayar"),
-        ("text.viewfinder", "Belanja Harian", "Struffy membaca toko, tanggal, dan totalnya di iPhone-mu"),
-        ("highlighter", "Tagihan", "Kamu cek dulu dan pilih kategorinya, baru disimpan"),
+        (StruffyIcon.camera, "Makan & Minum", "Foto struk kertas, atau pilih screenshot bukti bayar"),
+        (.screenshot, "Belanja Harian", "Struffy membaca toko, tanggal, dan totalnya di iPhone-mu"),
+        (.category, "Tagihan", "Kamu cek dulu dan pilih kategorinya, baru disimpan"),
     ]
 
     var body: some View {
@@ -182,12 +182,7 @@ struct FirstSteps: View {
             }
             ForEach(steps, id: \.0) { step in
                 HStack(spacing: 14) {
-                    Image(systemName: step.0)
-                        .font(.headline)
-                        .foregroundStyle(Theme.color(for: step.1))
-                        .frame(width: 44, height: 44)
-                        .background(Theme.color(for: step.1).opacity(0.14), in: RoundedRectangle(cornerRadius: 13))
-                        .accessibilityHidden(true)
+                    IconStub(icon: step.0, color: Theme.color(for: step.1))
                     Text(step.2).font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
                 }
             }

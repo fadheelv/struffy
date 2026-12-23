@@ -97,7 +97,9 @@ struct ReceiptForm: View {
                     ChoiceChip(isSelected: draft.category == name, color: Theme.color(for: name)) {
                         draft.category = name
                     } label: {
-                        Label(name, systemImage: Theme.icon(for: name))
+                        Label { Text(name) } icon: {
+                            StruffyGlyph(StruffyIcon(category: name), size: 21)
+                        }
                     }
                 }
             }

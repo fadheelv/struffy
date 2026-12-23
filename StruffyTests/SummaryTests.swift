@@ -101,4 +101,10 @@ final class SummaryTests: XCTestCase {
         XCTAssertEqual(SharedStore.directory(groupURL: group), group)
         XCTAssertEqual(SharedStore.directory(groupURL: nil), URL.applicationSupportDirectory)
     }
+
+    func testEveryCategoryHasItsOwnIcon() {
+        let icons = Categorizer.all.map(StruffyIcon.init(category:))
+        XCTAssertEqual(Set(icons).count, Categorizer.all.count)
+        XCTAssertFalse(icons.contains(.category), "Label harga hanya untuk langkah memilih kategori")
+    }
 }

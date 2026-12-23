@@ -3,15 +3,9 @@ import SwiftUI
 
 struct CategoryBadge: View {
     let category: String
-    @ScaledMetric private var size: CGFloat = 38
 
     var body: some View {
-        Image(systemName: Theme.icon(for: category))
-            .font(.system(size: size * 0.42, weight: .bold))
-            .foregroundStyle(Theme.color(for: category))
-            .frame(width: size, height: size)
-            .background(Theme.color(for: category).opacity(0.14), in: RoundedRectangle(cornerRadius: size * 0.3))
-            .accessibilityHidden(true)
+        IconStub(icon: StruffyIcon(category: category), color: Theme.color(for: category))
     }
 }
 
