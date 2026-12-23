@@ -30,6 +30,7 @@ struct SummaryView: View {
                         .foregroundStyle(Theme.fadedInk)
                         .padding(.bottom, 40)
                 } else {
+                    note(report)
                     DailyChart(report: report, selectedDay: $selectedDay)
                     DashedRule()
                     ForEach(report.categories) { CategoryLine(category: $0, total: report.total) }
@@ -50,6 +51,23 @@ struct SummaryView: View {
         .navigationTitle("Rekap")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: month) { selectedDay = nil }
+    }
+
+    /// Jawaban singkat dari maskot, sebelum grafiknya. Tanpa bulan pembanding, ia menyebut kategori terbesar.
+    @ViewBuilder private func note(_ report: MonthReport) -> some View {
+        let comparison = MonthComparison(transactions, month: month)
+        if let text = comparison?.text ?? report.categories.first.map({ "Paling banyak untuk \($0.name)." }) {
+            HStack(spacing: 14) {
+                Mascot(mood: (comparison?.difference ?? 0) < 0 ? .happy : .ready, height: 52)
+                Text(text)
+                    .font(.callout.weight(.medium))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(Theme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
+        }
     }
 
     private var monthPicker: some View {

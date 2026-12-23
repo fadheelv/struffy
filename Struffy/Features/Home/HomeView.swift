@@ -149,7 +149,8 @@ struct HomeView: View {
 
     private func slip(_ report: MonthReport, isCurrent: Bool) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            MonthHeader(report: report, isCurrent: isCurrent, destination: Route.summary(report.month), sweep: isCurrent ? sweeps : 0, gaze: $gaze)
+            MonthHeader(report: report, isCurrent: isCurrent, destination: Route.summary(report.month),
+                        isFirst: transactions.isEmpty, sweep: isCurrent ? sweeps : 0, gaze: $gaze)
             if transactions.isEmpty { FirstSteps() }
             ForEach(report.days, id: \.date) { day in
                 DaySection(date: day.date, transactions: day.transactions) { Route.detail($0) }

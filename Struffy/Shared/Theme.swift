@@ -103,6 +103,7 @@ extension Date {
     private static let day = style("EEEE, d MMMM")
     private static let date = style("d MMMM")
     private static let month = style("MMMM yyyy")
+    private static let monthOnly = style("MMMM")
 
     /// "Hari ini", "Kemarin", atau "Selasa, 22 Desember". Tahunnya sudah tertulis di kepala struk bulannya.
     var dayTitle: String {
@@ -113,6 +114,8 @@ extension Date {
     }
     /// "22 Desember"
     var dateTitle: String { Self.date.string(from: self) }
+    /// "Desember"
+    var monthName: String { Self.monthOnly.string(from: self) }
     /// "Desember 2026"
     var monthTitle: String { Self.month.string(from: self) }
 }

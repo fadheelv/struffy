@@ -25,7 +25,7 @@ struct DetailView: View {
         ScrollView {
             VStack(spacing: 20) {
                 if let photo = transaction.photoFilename {
-                    ReceiptPhoto(filename: photo).rotationEffect(.degrees(1.5))
+                    ReceiptPhoto(filename: photo, maxHeight: 110).rotationEffect(.degrees(1.5))
                 }
                 VStack(alignment: .leading, spacing: 16) {
                     ReceiptForm(draft: $draft)
@@ -38,7 +38,7 @@ struct DetailView: View {
                     deleteButton
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 28)
+                .padding(.top, 22)
                 .padding(.bottom, 20)
                 .paper()
             }

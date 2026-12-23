@@ -45,4 +45,27 @@ final class MonthReportTests: XCTestCase {
         XCTAssertEqual(history.map(\.month), [day(1), day(1, month: 9)])
         XCTAssertEqual(history.map(\.total), [0, 1_000])
     }
+
+    func testComparisonUsesTheSameDaysOfThePreviousMonth() {
+        let all = [transaction("A", 100_000, day(3, month: 11)), transaction("B", 900_000, day(25, month: 11)),
+                   transaction("C", 60_000, day(2))]
+        let comparison = MonthComparison(all, month: day(1), today: day(10))
+        XCTAssertEqual(comparison?.difference, -40_000)
+        XCTAssertEqual(comparison?.text, "Sampai tanggal 10, Rp40.000 lebih hemat dari November.")
+    }
+
+    func testComparisonOfPastAndFinishedMonthsUsesWholeMonths() {
+        let all = [transaction("A", 100_000, day(3, month: 9)), transaction("B", 50_000, day(31, month: 10)),
+                   transaction("C", 70_000, day(30, month: 11))]
+        XCTAssertEqual(MonthComparison(all, month: day(1, month: 11), today: day(10))?.text, "Rp20.000 lebih banyak dari Oktober.")
+        XCTAssertEqual(MonthComparison(all, month: day(1, month: 11), today: day(30, month: 11))?.difference, 20_000)
+    }
+
+    func testNoComparisonWhenPreviousMonthIsIncompleteOrEmpty() {
+        let now = transaction("C", 60_000, day(2))
+        XCTAssertNil(MonthComparison([now], month: day(1), today: day(10)))
+        // Struffy baru dipakai sejak 20 November, jadi November belum bisa dibandingkan.
+        XCTAssertNil(MonthComparison([now, transaction("A", 5_000, day(20, month: 11))], month: day(1), today: day(25)))
+        XCTAssertNil(MonthComparison([transaction("A", 5_000, day(3, month: 11))], month: day(1), today: day(25)))
+    }
 }

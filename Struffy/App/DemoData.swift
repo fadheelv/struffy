@@ -31,6 +31,9 @@ enum DemoData {
             (26, "Superindo", 312_400, nil, "Belanja Harian", .paperReceipt),
             (28, "IndiHome", 385_000, 2_500, "Tagihan", .bank),
             (31, "Marugame Udon", 96_000, nil, "Makan & Minum", .paperReceipt),
+            (38, "Superindo", 420_300, nil, "Belanja Harian", .paperReceipt),
+            (45, "SPBU Pertamina", 200_000, nil, "Transportasi", .paperReceipt),
+            (50, "PLN Token", 300_000, 2_500, "Tagihan", .dana),
         ]
         for (index, row) in rows.enumerated() {
             container.mainContext.insert(Transaction(

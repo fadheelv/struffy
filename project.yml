@@ -23,6 +23,9 @@ targets:
     info:
       path: Struffy/Info.plist
       properties:
+        # Bagian atas semua layar biru. Tanpa ini jam dan baterai sempat hitam saat berpindah layar.
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIViewControllerBasedStatusBarAppearance: false
         # Layar pembuka sama dengan bingkai pertama OpeningView, jadi perpindahannya tidak terlihat.
         UILaunchScreen:
           UIColorName: LaunchBackground

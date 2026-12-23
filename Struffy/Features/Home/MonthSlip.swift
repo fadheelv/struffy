@@ -7,6 +7,8 @@ struct MonthHeader<Destination: Hashable>: View {
     let report: MonthReport
     let isCurrent: Bool
     let destination: Destination
+    /// Struk pertama menampilkan maskot, jadi kode batang kosongnya tidak perlu.
+    var isFirst = false
     var sweep = 0
     @Binding var gaze: CGFloat?
 
@@ -20,7 +22,7 @@ struct MonthHeader<Destination: Hashable>: View {
         VStack(alignment: .leading, spacing: 14) {
             if report.transactions.isEmpty {
                 title(bar)
-                BlankBarcode()
+                if !isFirst { BlankBarcode() }
             } else {
                 NavigationLink(value: destination) { title(bar) }
                     .buttonStyle(.plain)
@@ -168,13 +170,16 @@ struct FirstSteps: View {
     private let steps = [
         ("camera.fill", "Makan & Minum", "Foto struk kertas, atau pilih screenshot bukti bayar"),
         ("text.viewfinder", "Belanja Harian", "Struffy membaca toko, tanggal, dan totalnya di iPhone-mu"),
-        ("highlighter", "Tagihan", "Kalau ada yang ragu, kamu ditanya dulu sebelum disimpan"),
+        ("highlighter", "Tagihan", "Kamu cek dulu dan pilih kategorinya, baru disimpan"),
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             DashedRule()
-            Text("Belum ada catatan. Foto struk pertamamu.").font(.title3.bold())
+            HStack(spacing: 18) {
+                Mascot(height: 104)
+                Text("Belum ada catatan. Foto struk pertamamu.").font(.title3.bold())
+            }
             ForEach(steps, id: \.0) { step in
                 HStack(spacing: 14) {
                     Image(systemName: step.0)

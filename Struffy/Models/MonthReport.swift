@@ -87,3 +87,40 @@ struct MonthReport: Identifiable {
         return (top[top.count - 1].merchant, top.count)
     }
 }
+
+/// Selisih belanja dengan bulan sebelumnya, untuk kalimat maskot di Rekap.
+struct MonthComparison {
+    /// Negatif berarti lebih hemat.
+    let difference: Int
+    let text: String
+
+    /// Bulan berjalan dibandingkan sampai tanggal yang sama, supaya awal bulan tidak selalu terlihat hemat.
+    /// `nil` kalau salah satu bulannya kosong, atau pencatatan baru dimulai di tengah bulan sebelumnya.
+    init?(_ all: [Transaction], month: Date, today: Date = .now) {
+        let calendar = Calendar.jakarta
+        guard let current = calendar.dateInterval(of: .month, for: month),
+              let previousDay = calendar.date(byAdding: .day, value: -1, to: current.start),
+              let previous = calendar.dateInterval(of: .month, for: previousDay),
+              let firstRecord = all.map(\.date).min(),
+              let settled = calendar.date(byAdding: .day, value: 7, to: previous.start), firstRecord < settled
+        else { return nil }
+
+        let day = calendar.component(.day, from: today)
+        let lastDay = calendar.range(of: .day, in: .month, for: current.start)?.count ?? 31
+        let isPartial = current.contains(today) && day < lastDay
+        let spent = { (interval: DateInterval) in
+            all.filter { $0.date >= interval.start && $0.date < interval.end }
+                .filter { !isPartial || calendar.component(.day, from: $0.date) <= day }
+                .reduce(0) { $0 + $1.spent }
+        }
+        let (now, before) = (spent(current), spent(previous))
+        guard now > 0, before > 0 else { return nil }
+
+        difference = now - before
+        let name = previous.start.monthName
+        let change = difference == 0
+            ? "belanjamu sama dengan \(name)."
+            : "\(Rupiah.format(abs(difference))) lebih \(difference < 0 ? "hemat" : "banyak") dari \(name)."
+        text = isPartial ? "Sampai tanggal \(day), \(change)" : change.prefix(1).uppercased() + change.dropFirst()
+    }
+}
