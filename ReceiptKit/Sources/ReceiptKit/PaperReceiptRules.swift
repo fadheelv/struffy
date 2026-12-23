@@ -17,7 +17,7 @@ enum PaperReceiptRules {
             candidates.append(larger)
         }
         let fields = ReceiptFields(
-            merchant: merchant(in: lines),
+            merchant: MerchantName.tidy(merchant(in: lines)),
             date: date(in: lines),
             total: candidates.count == 1 ? candidates[0] : nil,
             adminFee: nil,

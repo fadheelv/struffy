@@ -68,7 +68,7 @@ final class ShareTests: XCTestCase {
 
     func testConfidentIsSavedWithMessage() async throws {
         let message = try await share(receipt)
-        XCTAssertEqual(message, "Tersimpan: TOKO A \(Rupiah.format(7500))")
+        XCTAssertEqual(message, "Tersimpan: Toko A \(Rupiah.format(7500))")
         XCTAssertEqual(try stored().count, 1)
         XCTAssertNil(drafts.first())
     }
@@ -85,7 +85,7 @@ final class ShareTests: XCTestCase {
         XCTAssertEqual(message, ShareFlow.needsReview)
         XCTAssertEqual(try stored().count, 0)
         let draft = try XCTUnwrap(drafts.first())
-        XCTAssertEqual(draft.fields.merchant, "TOKO A")
+        XCTAssertEqual(draft.fields.merchant, "Toko A")
         XCTAssertEqual(draft.reasons, [.totalAmbiguous([20000, 22000])])
         XCTAssertTrue(FileManager.default.fileExists(atPath: PhotoStore.url(for: draft.photoFilename).path))
         PhotoStore.delete(draft.photoFilename)

@@ -22,7 +22,7 @@ final class PaperReceiptTests: XCTestCase {
     """
     func testConfidentReceipt() {
         XCTAssertEqual(parse(indomaret), .confident(ReceiptFields(
-            merchant: "INDOMARET JL. MERDEKA 12", date: DateComponents(year: 2026, month: 12, day: 22),
+            merchant: "Indomaret Jl. Merdeka 12", date: DateComponents(year: 2026, month: 12, day: 22),
             total: 7500, adminFee: nil, source: .paperReceipt)))
     }
     func testLabelAndAmountOnSeparateLines() {       // Review Focus 1
@@ -65,7 +65,7 @@ final class PaperReceiptTests: XCTestCase {
     }
     func testDateWithMonthNameIsNotMerchant() {
         guard case .confident(let f) = parse("22 Des 2026\nTOKO A\nTOTAL 5.000") else { return XCTFail() }
-        XCTAssertEqual(f.merchant, "TOKO A")
+        XCTAssertEqual(f.merchant, "Toko A")
     }
     func testDateBelowTotalLabelIsNotAmount() {
         guard case .needsReview(let f, let r) = parse("TOKO A\nTOTAL\n22.12.2026") else { return XCTFail() }
@@ -94,7 +94,7 @@ final class PaperReceiptTests: XCTestCase {
     }
     func testAddressAndMetadataAreNotMerchant() {
         guard case .confident(let f) = parse("NPWP: 001.337.994\nJl. Merdeka 12\nNo. meja: 16\nTOKO A\n22/12/2026\nTOTAL 5.000") else { return XCTFail() }
-        XCTAssertEqual(f.merchant, "TOKO A")
+        XCTAssertEqual(f.merchant, "Toko A")
     }
     func testItemCountBeforeLabelIsIgnored() {
         guard case .confident(let f) = parse("TOKO A\n22/12/2026\n12 items Grand Total : 370.000") else { return XCTFail() }
@@ -111,7 +111,7 @@ final class PaperReceiptTests: XCTestCase {
     }
     func testStrayMarksAroundMerchantAreTrimmed() {
         guard case .confident(let f) = parse("* TOKO A»\n22/12/2026\nTOTAL 5.000") else { return XCTFail() }
-        XCTAssertEqual(f.merchant, "TOKO A")
+        XCTAssertEqual(f.merchant, "Toko A")
     }
     func testCutOffItemPriceStillEndsHeader() {
         guard case .confident(let f) = parse("Bon CA80-135\nTEH BOTOL 1 5,000 5,00\nTOTAL 5.000\n22/12/2026") else { return XCTFail() }

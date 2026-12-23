@@ -47,7 +47,7 @@ final class CaptureCoordinatorTests: XCTestCase {
 
     func testConfidentReceiptIsSaved() async throws {
         guard case .saved(let transaction) = try await coordinator(receipt).process(image, kind: .camera) else { return XCTFail() }
-        XCTAssertEqual(transaction.merchant, "INDOMARET JL. MERDEKA 12")
+        XCTAssertEqual(transaction.merchant, "Indomaret Jl. Merdeka 12")
         XCTAssertEqual(transaction.total, 7500)
         XCTAssertEqual(transaction.category, "Belanja Harian")
         XCTAssertEqual(transaction.source, "paperReceipt")

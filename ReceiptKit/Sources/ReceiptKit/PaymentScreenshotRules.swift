@@ -39,7 +39,7 @@ enum PaymentScreenshotRules {
             : paid.map { $0 - (adminFee ?? 0) }.filter { $0 > 0 }
 
         let fields = ReceiptFields(
-            merchant: merchant(in: lines),
+            merchant: MerchantName.tidy(merchant(in: lines)),
             date: PaperReceiptRules.date(in: lines),
             total: candidates.count == 1 ? candidates[0] : nil,
             adminFee: adminFee,

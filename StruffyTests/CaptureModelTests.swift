@@ -149,10 +149,10 @@ final class CaptureModelTests: XCTestCase {
 
         let model = model(receipt)
         model.openSharedDraft()
-        XCTAssertEqual(model.review?.fields.merchant, "TOKO A")
+        XCTAssertEqual(model.review?.fields.merchant, "Toko A")
         try accept(model)
         await model.readPages()
-        XCTAssertEqual(model.review?.fields.merchant, "TOKO B")
+        XCTAssertEqual(model.review?.fields.merchant, "Toko B")
         try accept(model)
         XCTAssertEqual(try stored().map(\.total).sorted(), [7500, 9000])
         XCTAssertEqual(drafts.all(), [])
