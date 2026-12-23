@@ -18,7 +18,10 @@ struct ReceiptForm: View {
             merchant
             date
             if draft.adminFee != nil {
-                row("Biaya admin") { amountField("Biaya admin", $draft.adminFee).focused(focus, equals: .adminFee).multilineTextAlignment(.trailing) }
+                row("Biaya admin") {
+                    AmountField(title: "Biaya admin", placeholder: "Rp0", style: .row, amount: $draft.adminFee)
+                        .focused(focus, equals: .adminFee)
+                }
             }
             DashedRule()
             category
@@ -33,10 +36,8 @@ struct ReceiptForm: View {
     private var total: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Total").font(.subheadline.weight(.medium)).foregroundStyle(Theme.fadedInk)
-            amountField("Total", $draft.total, placeholder: "Isi total")
+            AmountField(title: "Total", placeholder: "Isi total", style: .total, amount: $draft.total)
                 .focused(focus, equals: .total)
-                .receiptTotal(size: 76)
-                .minimumScaleFactor(0.5)
                 .highlighted(draft.total == nil && isTotalDoubtful)
             if reasons.contains(.totalMissing), draft.total == nil { warning("Total tidak terbaca") }
             if let candidates {
@@ -129,16 +130,6 @@ struct ReceiptForm: View {
     }
 
     private func prompt(_ text: String) -> Text { Text(text).foregroundStyle(Theme.fadedInk) }
-
-    private func amountField(_ title: String, _ amount: Binding<Int?>, placeholder: String = "Rp0") -> some View {
-        TextField(title, text: Binding(
-            get: { amount.wrappedValue.map(Rupiah.format) ?? "" },
-            // Dibatasi 12 digit supaya tidak melewati batas Int saat dijumlahkan.
-            set: { amount.wrappedValue = Int($0.filter(\.isASCII).filter(\.isNumber).prefix(12)) }
-        ), prompt: prompt(placeholder))
-        .accessibilityLabel(title)
-        .keyboardType(.numberPad)
-    }
 }
 
 /// Tombol bawah untuk layar yang memakai `ReceiptForm`. Papan angka iPhone tidak punya tombol Return,

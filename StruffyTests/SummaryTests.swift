@@ -12,6 +12,43 @@ final class SummaryTests: XCTestCase {
             total: total, adminFee: adminFee, category: category, source: "paperReceipt")
     }
 
+    /// Mengetik atau menghapus di posisi kursor. `|` menandai kursornya.
+    private func edit(_ marked: String, _ typed: String, deleting: Int = 0) -> String? {
+        let caret = (marked as NSString).range(of: "|").location
+        let text = marked.replacingOccurrences(of: "|", with: "")
+        let range = NSRange(location: caret - deleting, length: deleting)
+        guard let result = Rupiah.edit(text, range: range, with: typed) else { return nil }
+        return (result.text as NSString).replacingCharacters(in: NSRange(location: result.caret, length: 0), with: "|")
+    }
+
+    func testDotsAppearWhileTyping() {
+        var text = "|"
+        for (digit, expected) in [("3", "Rp3|"), ("5", "Rp35|"), ("2", "Rp352|"), ("0", "Rp3.520|"), ("0", "Rp35.200|")] {
+            text = edit(text, digit) ?? ""
+            XCTAssertEqual(text, expected)
+        }
+    }
+
+    func testCaretStaysInPlaceWhenEditingTheMiddle() {
+        XCTAssertEqual(edit("Rp3|5.200", "9"), "Rp39|5.200")
+        XCTAssertEqual(edit("Rp35|.200", "9"), "Rp359|.200")
+        XCTAssertEqual(edit("Rp|35.200", "1"), "Rp1|35.200")
+        XCTAssertEqual(edit("|Rp35.200", "1"), "Rp1|35.200")
+    }
+
+    func testDeleting() {
+        XCTAssertEqual(edit("Rp35.200|", "", deleting: 1), "Rp3.520|")
+        // Titik bukan digit, jadi yang terhapus digit di sebelah kirinya.
+        XCTAssertEqual(edit("Rp35.|200", "", deleting: 1), "Rp3|.200")
+        XCTAssertEqual(edit("Rp3|", "", deleting: 1), "|")
+        XCTAssertEqual(edit("Rp35.200|", "", deleting: 8), "|")
+    }
+
+    func testPastedTextAndLimit() {
+        XCTAssertEqual(edit("|", "Rp 12.500"), "Rp12.500|")
+        XCTAssertNil(edit("Rp123.456.789.012|", "3"))
+    }
+
     func testRupiahFormat() {
         XCTAssertEqual(Rupiah.format(54500), "Rp54.500")
         XCTAssertEqual(Rupiah.format(1_254_000), "Rp1.254.000")
