@@ -686,7 +686,7 @@ Dikerjakan setelah Task 16, karena hasilnya bergantung pada pembacaan screenshot
 
 - [x] **Step 1:** App Intent yang menerima gambar dari Shortcut, memakai ulang alur Share Extension. Hasilnya masuk antrean Cek hasil, tidak langsung tercatat.
 - [x] **Step 2:** Panduan memasang Back Tap di dalam aplikasi.
-- [ ] **Step 3:** Verifikasi manual di iPhone. Back Tap tidak ada di simulator.
+- [x] **Step 3:** Verifikasi manual di iPhone (dikonfirmasi pemilik 23 Desember 2026). Back Tap tidak ada di simulator.
 
 ### Task 18 (versi 2): Widget layar utama
 
