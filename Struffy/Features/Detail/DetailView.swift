@@ -94,12 +94,23 @@ struct DetailView: View {
         fact("Dicatat dari") { Text(Theme.sourceName(transaction.source) ?? paperOrScreenshot) }
         if let photo = transaction.photoFilename {
             DashedRule()
-            ReceiptPhoto(filename: photo, maxHeight: 280)
-                .padding(.vertical, 12)
-                #if DEBUG
-                .modifier(OCRExportMenu(lines: transaction.ocrLines, name: transaction.id.uuidString))
-                #endif
+            Group {
+                if let printed {
+                    PrintedReceiptCard(receipt: printed, merchant: transaction.merchant, total: transaction.total, photo: photo)
+                } else {
+                    ReceiptPhoto(filename: photo, maxHeight: 280)
+                }
+            }
+            .padding(.vertical, 12)
+            #if DEBUG
+            .modifier(OCRExportMenu(lines: transaction.ocrLines, name: transaction.id.uuidString))
+            #endif
         }
+    }
+
+    private var printed: PrintedReceipt? {
+        guard transaction.source == PaymentSource.paperReceipt.rawValue else { return nil }
+        return PrintedReceipt(lines: transaction.ocrLines, total: transaction.total)
     }
 
     private var paperOrScreenshot: String {

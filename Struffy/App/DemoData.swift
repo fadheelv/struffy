@@ -21,7 +21,7 @@ enum DemoData {
         let rows: [(Int, String, Int, Int?, String, PaymentSource)] = [
             (0, "Kopi Kenangan", 25_000, 1_000, "Makan & Minum", .gopay),
             (0, "Indomaret Dago", 54_500, nil, "Belanja Harian", .paperReceipt),
-            (1, "Warung Bu Tini", 32_000, nil, "Makan & Minum", .paperReceipt),
+            (1, "Warung Bu Tini", 35_200, nil, "Makan & Minum", .paperReceipt),
             (1, "SPBU Pertamina", 150_000, nil, "Transportasi", .paperReceipt),
             (3, "PLN Token", 200_000, 2_500, "Tagihan", .dana),
             (4, "Uniqlo", 299_000, nil, "Belanja Barang", .paperReceipt),
@@ -40,7 +40,9 @@ enum DemoData {
             container.mainContext.insert(Transaction(
                 merchant: row.1, date: Calendar.jakarta.date(byAdding: .day, value: -row.0, to: today)!,
                 total: row.2, adminFee: row.3, category: row.4, source: row.5.rawValue,
-                photoFilename: photo, ocrLines: [row.1.uppercased(), "TOTAL \(row.2)"],
+                photoFilename: photo,
+                // Isi foto contohnya struk warung ini, jadi struk digitalnya bisa dicocokkan dengan fotonya.
+                ocrLines: row.1 == "Warung Bu Tini" ? receiptText.components(separatedBy: "\n") : [row.1.uppercased(), "TOTAL \(row.2)"],
                 createdAt: .now.addingTimeInterval(-Double(index))))
         }
         try container.mainContext.save()

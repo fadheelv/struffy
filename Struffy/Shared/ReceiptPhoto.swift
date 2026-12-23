@@ -1,3 +1,4 @@
+import ReceiptKit
 import SwiftUI
 
 /// Foto struk yang bisa diketuk untuk dilihat besar.
@@ -15,15 +16,7 @@ struct ReceiptPhoto: View {
                         .resizable()
                         .scaledToFit()
                         .clipShape(RoundedRectangle(cornerRadius: 4))
-                        .overlay(alignment: .topTrailing) {
-                            Image(systemName: "arrow.up.left.and.arrow.down.right")
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(.white)
-                                .frame(width: 32, height: 32)
-                                .background(Theme.slot, in: Circle())
-                                // Setengah di luar foto, supaya tidak menutupi angka di struknya.
-                                .offset(x: 12, y: -12)
-                        }
+                        .overlay(alignment: .topTrailing) { ZoomBadge() }
                         .frame(maxHeight: maxHeight)
                         .shadow(color: .black.opacity(0.25), radius: 10, y: 5)
                         .frame(maxWidth: .infinity)
@@ -39,6 +32,84 @@ struct ReceiptPhoto: View {
             }
         }
         .onAppear { image = UIImage(contentsOfFile: PhotoStore.url(for: filename).path) }
+    }
+}
+
+/// Isi struk yang dicetak ulang dengan huruf mesin kasir. Diketuk untuk membuka foto aslinya.
+struct PrintedReceiptCard: View {
+    let receipt: PrintedReceipt
+    let merchant: String
+    let total: Int
+    let photo: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .footnote) private var size = 13.5
+    @State private var image: UIImage?
+    @State private var isZoomed = false
+
+    var body: some View {
+        Button { isZoomed = image != nil } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(merchant.uppercased()).padding(.bottom, 12)
+                rows(receipt.items)
+                Line().stroke(style: StrokeStyle(lineWidth: 1.2, dash: [6, 3])).frame(height: 1.2).padding(.vertical, 5)
+                if !receipt.extras.isEmpty {
+                    row(.init(name: "SUBTOTAL", amount: receipt.items.reduce(0) { $0 + $1.amount }))
+                    rows(receipt.extras)
+                }
+                row(.init(name: "TOTAL", amount: total)).font(typewriter(.bold))
+            }
+            .font(typewriter(.medium))
+            .foregroundStyle(.black)
+            .padding(20)
+            .background {
+                RoundedRectangle(cornerRadius: 4).fill(Color(white: 0.97)).shadow(color: .black.opacity(0.25), radius: 10, y: 5)
+            }
+            .overlay(alignment: .topTrailing) { if image != nil { ZoomBadge() } }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Ketuk untuk melihat foto asli")
+        .fullScreenCover(isPresented: $isZoomed) { if let image { ZoomedPhoto(image: image) } }
+        .onAppear { image = UIImage(contentsOfFile: PhotoStore.url(for: photo).path) }
+    }
+
+    /// Lewat UIFont, karena `fontDesign` membulat milik aplikasi mengganti desain font sistem biasa.
+    private func typewriter(_ weight: UIFont.Weight) -> Font { Font(UIFont.monospacedSystemFont(ofSize: size, weight: weight)) }
+
+    private func rows(_ rows: [PrintedReceipt.Row]) -> some View {
+        ForEach(rows.indices, id: \.self) { row(rows[$0]) }
+    }
+
+    private func row(_ row: PrintedReceipt.Row) -> some View {
+        // Di ukuran teks besar harganya pindah ke bawah nama barang, supaya namanya tidak terjepit.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+        return layout {
+            Text(row.name).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 10) {
+                if let quantity = row.quantity { Text("\(quantity)") }
+                Text(Rupiah.format(row.amount).replacingOccurrences(of: "Rp", with: "")).frame(minWidth: 60, alignment: .trailing)
+            }
+            .fixedSize()
+        }
+    }
+
+    private struct Line: Shape {
+        func path(in rect: CGRect) -> Path {
+            Path { $0.move(to: CGPoint(x: 0, y: rect.midY)); $0.addLine(to: CGPoint(x: rect.maxX, y: rect.midY)) }
+        }
+    }
+}
+
+private struct ZoomBadge: View {
+    var body: some View {
+        Image(systemName: "arrow.up.left.and.arrow.down.right")
+            .font(.system(size: 13, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: 32, height: 32)
+            .background(Theme.slot, in: Circle())
+            // Setengah di luar kertas, supaya tidak menutupi angka di struknya.
+            .offset(x: 12, y: -12)
     }
 }
 
