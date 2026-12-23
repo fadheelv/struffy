@@ -20,11 +20,18 @@ final class CaptureModel {
         var isDuplicate = false
     }
 
+    /// Satu halaman hasil pindai. Gambarnya baru dibuka saat gilirannya, supaya banyak halaman tidak memenuhi memori.
+    typealias Page = @MainActor () -> CGImage?
+
     enum ReviewOutcome { case saved, duplicate }
 
     private(set) var isReading = false
     private(set) var review: Pending?
     private(set) var duplicate: Pending?
+    /// Halaman yang belum dibaca, dan posisi halaman yang sedang dibaca.
+    private var pages: [Page] = []
+    private(set) var pageNumber = 0
+    private(set) var pageCount = 0
     var message: String?
     var toast: Transaction?
 
@@ -38,10 +45,34 @@ final class CaptureModel {
 
     /// Membuka draf pertama dari Share Extension di layar Cek hasil, kalau layar sedang kosong.
     func openSharedDraft() {
-        guard review == nil, duplicate == nil, !isReading, let draft = drafts.first() else { return }
+        guard review == nil, duplicate == nil, !isBusy, let draft = drafts.first() else { return }
         review = Pending(fields: draft.fields, reasons: draft.reasons, photoFilename: draft.photoFilename,
                          category: draft.category, ocrLines: draft.ocrLines, draftID: draft.id,
                          isDuplicate: draft.isDuplicate)
+    }
+
+    var isBusy: Bool { isReading || !pages.isEmpty }
+    /// Halaman berikutnya menunggu sampai pertanyaan tentang halaman sebelumnya dijawab.
+    var canContinue: Bool { !pages.isEmpty && !isReading && review == nil && duplicate == nil && message == nil }
+
+    func scan(_ new: [Page]) {
+        if pages.isEmpty { (pageNumber, pageCount) = (0, 0) }
+        pages += new
+        pageCount += new.count
+    }
+
+    /// Memproses halaman satu per satu: tiap halaman satu struk. Berhenti kalau ada yang perlu dijawab pengguna.
+    func readPages() async {
+        while canContinue {
+            let page = pages.removeFirst()
+            pageNumber += 1
+            if let image = page() {
+                await capture(image, kind: .camera)
+            } else {
+                message = CaptureMessage.failed
+            }
+            if let text = message, pageCount > 1 { message = "Foto \(pageNumber): \(text)" }
+        }
     }
 
     func capture(_ image: CGImage, kind: InputKind) async {

@@ -5,6 +5,13 @@ import SwiftData
 import XCTest
 @testable import Struffy
 
+/// Memberi teks berbeda untuk tiap halaman, sesuai urutan dibaca.
+private final class PageRecognizer: TextRecognizing, @unchecked Sendable {
+    private var texts: [String]
+    init(_ texts: [String]) { self.texts = texts }
+    func lines(in image: CGImage) async throws -> [String] { texts.removeFirst().split(separator: "\n").map(String.init) }
+}
+
 private struct FixedRecognizer: TextRecognizing {
     var text: String
     func lines(in image: CGImage) async throws -> [String] { text.split(separator: "\n").map(String.init) }
@@ -34,6 +41,11 @@ final class CaptureModelTests: XCTestCase {
         let today = today
         return CaptureModel(coordinator: CaptureCoordinator(
             context: container.mainContext, recognizer: FixedRecognizer(text: text), today: { today }))
+    }
+    private func model(pages: [String]) -> CaptureModel {
+        let today = today
+        return CaptureModel(coordinator: CaptureCoordinator(
+            context: container.mainContext, recognizer: PageRecognizer(pages), today: { today }))
     }
     private func stored() throws -> [Transaction] { try container.mainContext.fetch(FetchDescriptor<Transaction>()) }
     private func remembered() throws -> [String: String] {
@@ -119,6 +131,47 @@ final class CaptureModelTests: XCTestCase {
         let blank = model("")
         await blank.capture(image, kind: .camera)
         XCTAssertEqual(blank.message, "Teks tidak terbaca. Coba foto ulang dengan cahaya lebih terang.")
+    }
+
+    func testEveryScannedPageIsSaved() async throws {
+        let model = model(pages: [receipt, "TOKO B\n22/12/2026\nTOTAL 9.000"])
+        model.scan([{ self.image }, { self.image }])
+        XCTAssertTrue(model.isBusy)
+        await model.readPages()
+        XCTAssertEqual(try stored().map(\.total).sorted(), [7500, 9000])
+        XCTAssertFalse(model.isBusy)
+    }
+
+    func testNextPageWaitsForReview() async throws {
+        let model = model(pages: [ambiguous, "TOKO B\n22/12/2026\nTOTAL 9.000"])
+        model.scan([{ self.image }, { self.image }])
+        await model.readPages()
+        XCTAssertNotNil(model.review)
+        XCTAssertFalse(model.canContinue)
+        XCTAssertEqual(try stored().count, 0)
+
+        model.cancelReview()
+        XCTAssertTrue(model.canContinue)
+        await model.readPages()
+        XCTAssertEqual(try stored().map(\.total), [9000])
+    }
+
+    func testUnreadablePageIsNamedAndDoesNotStopTheRest() async throws {
+        let model = model(pages: ["", receipt])
+        model.scan([{ self.image }, { self.image }])
+        await model.readPages()
+        XCTAssertEqual(model.message, "Foto 1: Teks tidak terbaca. Coba foto ulang dengan cahaya lebih terang.")
+        model.message = nil
+        await model.readPages()
+        XCTAssertEqual(try stored().map(\.total), [7500])
+    }
+
+    func testBrokenPageShowsMessage() async throws {
+        let model = model(receipt)
+        model.scan([{ nil }])
+        await model.readPages()
+        XCTAssertEqual(model.message, "Gambar tidak bisa diproses. Coba lagi.")
+        XCTAssertFalse(model.isBusy)
     }
 
     func testDraftRules() {

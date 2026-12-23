@@ -13,7 +13,9 @@ struct HomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var path: [Route] = []
     @State private var isScanning = false
-    @State private var scannedImage: CGImage?
+    @State private var scannedPages: [CaptureModel.Page] = []
+    /// Setelah struk dari kamera tersimpan, tombolnya mengajak memfoto struk berikutnya.
+    @State private var lastWasCamera = false
     @State private var pickedItem: PhotosPickerItem?
     /// Panjang kertas yang belum keluar dari celah mesin.
     @State private var unprinted = openingFeed
@@ -82,14 +84,22 @@ struct HomeView: View {
         }
         .sensoryFeedback(.impact(weight: .light), trigger: printedLines)
         // Hasil scan diproses setelah pemindai tertutup, supaya layar Cek hasil bisa langsung tampil.
-        .fullScreenCover(isPresented: $isScanning, onDismiss: readScannedImage) {
-            DocumentScannerView { image in
-                scannedImage = image
+        .fullScreenCover(isPresented: $isScanning, onDismiss: readScannedPages) {
+            DocumentScannerView { pages in
+                scannedPages = pages
                 isScanning = false
             }
             .ignoresSafeArea()
         }
         .sheet(item: Binding(get: { model.review }, set: { _ in })) { ReviewView(pending: $0, model: model) }
+        .onChange(of: model.canContinue) { _, canContinue in
+            guard canContinue, model.pageNumber > 0 else { return }
+            Task {
+                // Layar Cek hasil atau pesan sebelumnya ditutup dulu.
+                try? await Task.sleep(for: .milliseconds(500))
+                await model.readPages()
+            }
+        }
         .onChange(of: pickedItem) { _, item in
             guard let item else { return }
             pickedItem = nil
@@ -118,7 +128,7 @@ struct HomeView: View {
     private var printerPanel: some View {
         HStack(spacing: 10) {
             // Selama pembukaan, maskot dan namanya digambar oleh OpeningView di atas layar ini.
-            Mascot(mood: model.isReading ? .reading : model.toast != nil ? .happy : .ready, gaze: gaze)
+            Mascot(mood: model.isBusy ? .reading : model.toast != nil ? .happy : .ready, gaze: gaze)
                 .opacity(opening == nil ? 1 : 0)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { targets.mascot = $0 }
             Wordmark()
@@ -219,10 +229,10 @@ struct HomeView: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             CounterBar {
-                if model.isReading {
+                if model.isBusy {
                     HStack(spacing: 12) {
                         ProgressView().tint(Theme.ink)
-                        Text("Membaca gambar…").font(.headline).foregroundStyle(Theme.ink)
+                        Text(model.pageCount > 1 ? "Membaca foto \(max(model.pageNumber, 1)) dari \(model.pageCount)…" : "Membaca gambar…").font(.headline).foregroundStyle(Theme.ink)
                     }
                     .frame(minHeight: 54)
                 } else {
@@ -245,7 +255,9 @@ struct HomeView: View {
     }
 
     private var scanButton: some View {
-        Button { isScanning = true } label: { Label("Foto struk", systemImage: "camera.fill").lineLimit(1) }
+        Button { isScanning = true } label: {
+            Label(lastWasCamera && model.toast != nil ? "Foto lagi" : "Foto struk", systemImage: "camera.fill").lineLimit(1)
+        }
             .buttonStyle(PrimaryButtonStyle())
     }
 
@@ -254,10 +266,12 @@ struct HomeView: View {
             .accessibilityLabel("Pilih screenshot")
     }
 
-    private func readScannedImage() {
-        guard let image = scannedImage else { return }
-        scannedImage = nil
-        Task { await model.capture(image, kind: .camera) }
+    private func readScannedPages() {
+        guard !scannedPages.isEmpty else { return }
+        model.scan(scannedPages)
+        scannedPages = []
+        lastWasCamera = true
+        Task { await model.readPages() }
     }
 
     private func readScreenshot(_ item: PhotosPickerItem) async {
@@ -267,6 +281,8 @@ struct HomeView: View {
             model.message = "Gambar tidak bisa dibuka. Coba pilih gambar lain."
             return
         }
+        lastWasCamera = false
+        model.scan([]) // Menghapus hitungan foto dari pemindaian sebelumnya.
         await model.capture(image, kind: .screenshot)
     }
 }

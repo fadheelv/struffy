@@ -13,8 +13,8 @@ struct DocumentScannerView: UIViewControllerRepresentable {
         #endif
     }
 
-    /// Halaman pertama, atau `nil` kalau dibatalkan atau gagal.
-    let onFinish: (CGImage?) -> Void
+    /// Semua halaman, atau kosong kalau dibatalkan atau gagal. VisionKit tidak bisa dibatasi ke satu halaman.
+    let onFinish: ([CaptureModel.Page]) -> Void
 
     func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
         let controller = VNDocumentCameraViewController()
@@ -27,21 +27,21 @@ struct DocumentScannerView: UIViewControllerRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
 
     final class Coordinator: NSObject, VNDocumentCameraViewControllerDelegate {
-        private let onFinish: (CGImage?) -> Void
+        private let onFinish: ([CaptureModel.Page]) -> Void
 
-        init(onFinish: @escaping (CGImage?) -> Void) { self.onFinish = onFinish }
+        init(onFinish: @escaping ([CaptureModel.Page]) -> Void) { self.onFinish = onFinish }
 
         func documentCameraViewController(
             _ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan
         ) {
-            onFinish(scan.pageCount > 0 ? scan.imageOfPage(at: 0).uprightCGImage : nil)
+            onFinish((0..<scan.pageCount).map { index in { scan.imageOfPage(at: index).uprightCGImage } })
         }
 
-        func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) { onFinish(nil) }
+        func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) { onFinish([]) }
 
         func documentCameraViewController(
             _ controller: VNDocumentCameraViewController, didFailWithError error: Error
-        ) { onFinish(nil) }
+        ) { onFinish([]) }
     }
 }
 
