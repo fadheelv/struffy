@@ -677,6 +677,7 @@ Dasarnya ulasan pengguna aplikasi sejenis di App Store. Keluhan yang belum dijaw
 Menunggu screenshot dari pemilik, dengan nama orang dan nomor rekening yang sudah ditutup.
 
 - [ ] **Step 1:** Jadikan fixture untuk GoPay, DANA, OVO, ShopeePay, m-banking, dan struk SPBU. Ukur dulu sebelum mengubah aturan.
+  - Sudah: DANA (5), GoPay (1), SeaBank (1), diterima 23 Desember 2026. Belum: OVO, ShopeePay, m-banking lain, SPBU.
 - [ ] **Step 2:** Perbaiki aturan, lalu perbarui tabel akurasi di README. Format yang belum diuji tidak disebut di App Store.
 
 ### Task 17: Back Tap dan Shortcut

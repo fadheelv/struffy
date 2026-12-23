@@ -44,6 +44,27 @@ final class PaymentScreenshotTests: XCTestCase {
         XCTAssertEqual(f.total, 15000); XCTAssertEqual(f.source, .unknownScreenshot)
         XCTAssertEqual(r, [.unknownScreenshotSource])
     }
+    func testRecipientInsideSentence() {
+        func merchant(_ sentence: String) -> String? {
+            guard case .confident(let f) = parse("DANA\n12 Sep 2026 • 12:22\n\(sentence)\nTotal Payment Rp16.000\nPayment Method DANA Balance") else { return nil }
+            return f.merchant
+        }
+        XCTAssertEqual(merchant("Send Money Rp16.000 to ANDIKA BUDI\nSANTOSO - Seabank Indonesia •••• 0000"), "Andika Budi Santoso")
+        XCTAssertEqual(merchant("Payment to Yayasan Contoh Baik"), "Yayasan Contoh Baik")
+        XCTAssertEqual(merchant("Ditransfer ke B*** S***\nGoPay ****0000"), "B*** S***")
+        // Titik samarannya dibaca berbeda-beda, tapi orangnya sama.
+        XCTAssertEqual(merchant("Send Money Rp16.000 to Ani S• •i Le....i -\n081200000000"), "Ani S•••i Le•••i")
+        XCTAssertEqual(merchant("Send Money Rp16.000 to Ani S••i Le•••••i -\n081200000000"), "Ani S•••i Le•••i")
+    }
+    func testWalletAccountAsksBeforeSaving() {
+        guard case .needsReview(let f, let r) = parse("DANA\n21 Dec 2026\nPayment to GoPay VA • ••0000 - Bxxxxxxx\nTotal Payment Rp80.999\nPayment Method DANA Balance") else { return XCTFail() }
+        XCTAssertEqual(f.merchant, "GoPay VA"); XCTAssertEqual(f.source, .dana); XCTAssertEqual(f.total, 80999)
+        XCTAssertEqual(r, [.possibleTopUp])
+    }
+    func testPromoIsNotRecipient() {
+        guard case .confident(let f) = parse("GoPay\n22/12/2026\nTotal Rp16.844\nTransfer GoPay ke GoPay, bisa dapet s.d. 50rb.") else { return XCTFail() }
+        XCTAssertEqual(f.merchant, "Tanpa nama")
+    }
     func testLabelAndValueJoinedWithoutColon() {    // LineAssembler menggabung kolom dengan spasi
         guard case .confident(let f) = parse("GoPay\n22/12/2026\nMerchant ID 12345\nMerchant Kopi Kenangan\nBiaya admin Rp1.000\nTotal bayar Rp26.000") else { return XCTFail() }
         XCTAssertEqual(f.merchant, "Kopi Kenangan"); XCTAssertEqual(f.total, 25000)

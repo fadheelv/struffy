@@ -70,6 +70,7 @@ struct ReceiptForm: View {
                     .multilineTextAlignment(.trailing)
             }
             if reasons.contains(.unknownScreenshotSource) { warning("Aplikasi pembayaran tidak dikenali") }
+            if reasons.contains(.possibleTopUp) { warning("Ini mungkin isi saldo. Kalau saldonya milikmu, jangan disimpan.") }
         }
     }
 

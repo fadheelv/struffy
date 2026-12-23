@@ -15,7 +15,9 @@ public enum ReceiptParser {
             if PaymentScreenshotRules.isIncoming(lines) { return .rejected(.incomingMoney) }
             if let source = PaymentScreenshotRules.source(of: lines) {
                 let result = PaymentScreenshotRules.fields(from: lines, source: source)
-                return outcome(result.fields, reviewReasons(result.fields, result.totalCandidates, today: today, calendar: calendar))
+                var reasons = reviewReasons(result.fields, result.totalCandidates, today: today, calendar: calendar)
+                if PaymentScreenshotRules.isWalletAccount(result.fields.merchant) { reasons.append(.possibleTopUp) }
+                return outcome(result.fields, reasons)
             }
             // Aplikasi tidak dikenal: dibaca dengan aturan kertas, dan selalu minta dicek.
             var result = PaperReceiptRules.fields(from: lines)

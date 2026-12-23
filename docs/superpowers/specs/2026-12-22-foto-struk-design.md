@@ -59,6 +59,7 @@ Screenshot bukti bayar punya aturan sendiri karena tata letaknya tetap per aplik
 - **Total:** uang yang benar-benar keluar, yaitu "Total bayar" dikurangi biaya admin, sehingga diskon ikut terhitung. "Nominal" dipakai kalau tidak ada total bayar. Biaya admin dicatat terpisah, bukan ditambahkan diam-diam.
 - **Toko:** nama merchant atau penerima.
 - **Hanya uang keluar:** layar top-up, terima transfer, dan pindah saldo antar akun sendiri ditolak dengan pesan yang jelas.
+- **Virtual account dompet digital:** pembayaran ke "GoPay VA" dan sejenisnya bisa berarti isi saldo sendiri atau membayar orang lain, jadi selalu minta dicek.
 - **Tidak dikenali:** dibaca dengan aturan struk biasa, lalu dibuka di layar Cek hasil.
 
 ## Keputusan teknis dan ukuran portofolio

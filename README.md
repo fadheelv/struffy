@@ -26,6 +26,7 @@ Kesalahan yang paling berbahaya adalah hasil yang **yakin tapi salah**, karena m
 | Tanggal tidak terbaca atau di masa depan | Pengguna memilih tanggal |
 | Screenshot dari aplikasi yang tidak dikenali | Layar Cek hasil |
 | Transaksi yang sama sudah ada | Ditanya dulu sebelum disimpan |
+| Pembayaran ke virtual account dompet digital (misalnya "GoPay VA") | Layar Cek hasil dengan peringatan, karena bisa jadi isi saldo milik sendiri |
 | Uang masuk atau top-up dompet digital | Ditolak dengan penjelasan, karena itu bukan pengeluaran |
 
 Transaksi tanpa total tidak pernah tersimpan. Aturan ini dijaga di satu tempat (`CaptureCoordinator.save`) yang dipakai aplikasi maupun Share Extension.
@@ -52,7 +53,7 @@ Struffy/                    Aplikasi SwiftUI + SwiftData, hanya membungkus paket
 StruffyShare/               Share Extension untuk screenshot dari aplikasi lain
 ```
 
-Bagian yang paling sering salah adalah memahami teks. Karena dipisah, 58 test-nya selesai dalam waktu kurang dari satu detik di Mac, tanpa kamera atau simulator. Contoh aturannya:
+Bagian yang paling sering salah adalah memahami teks. Karena dipisah, 70 test-nya selesai dalam waktu kurang dari satu detik di Mac, tanpa kamera atau simulator. Contoh aturannya:
 
 - Blok teks yang sebaris digabung dulu, karena Vision sering memisah `TOTAL` dan `7.500` menjadi dua blok.
 - `54.500,00` dan `Rp54,500.00` sama-sama dibaca 54500.
@@ -83,13 +84,13 @@ Diukur oleh `AccuracyTests` terhadap fixture di [`ReceiptKit/Tests/ReceiptKitTes
 
 <!-- Perbarui tabel ini dari keluaran `swift test --package-path ReceiptKit --filter AccuracyTests`. -->
 
-**Jumlah fixture: 18** (15 struk asli, 3 sintetis). Target portofolio: 150.
+**Jumlah fixture: 25** (15 struk dan 7 screenshot asli, 3 sintetis). Target portofolio: 150.
 
 | Field | Benar | Akurasi |
 | --- | --- | --- |
-| Total | 16/18 | 88,9% |
-| Tanggal | 18/18 | 100% |
-| Toko | 11/18 | 61,1% |
+| Total | 23/25 | 92,0% |
+| Tanggal | 25/25 | 100% |
+| Toko | 17/25 | 68,0% |
 | Yakin tapi salah | 5 | semuanya hanya nama toko |
 | Yakin tapi total atau tanggal salah | 0 | |
 
@@ -97,7 +98,7 @@ Keterbatasan angka ini:
 
 - Aturannya disetel memakai struk yang sama, jadi angka ini optimistis. Angka yang lebih berarti baru muncul setelah fixture baru ditambahkan tanpa mengubah aturan dulu.
 - Nama toko paling sering salah karena di banyak struk namanya berupa logo, bukan teks.
-- Screenshot bukti bayar asli belum masuk kumpulan uji. Fixture screenshot yang ada masih sintetis.
+- Screenshot asli baru dari tiga aplikasi: DANA (5), GoPay (1), dan SeaBank (1). Sebelum aturannya diperbaiki, total ketujuhnya sudah benar tapi tidak satu pun nama penerimanya terbaca benar. OVO, ShopeePay, dan m-banking lain belum pernah diuji dengan screenshot asli.
 
 Test gagal kalau akurasi turun di bawah `baseline.json` atau jumlah "yakin tapi salah" naik.
 

@@ -28,6 +28,8 @@ public struct ReceiptFields: Equatable, Codable {
 
 public enum ReviewReason: Equatable, Codable {
     case totalMissing, totalAmbiguous([Int]), dateMissing, dateInFuture, unknownScreenshotSource
+    /// Pembayaran ke virtual account dompet digital. Bisa jadi isi saldo milik sendiri, bisa juga membayar orang lain.
+    case possibleTopUp
 }
 
 public enum RejectReason: Equatable { case incomingMoney }

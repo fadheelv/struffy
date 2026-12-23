@@ -1,0 +1,12 @@
+05.53 !!!! 4G 15
+Transaction Detail
+GRIS
+02 Oct 2026 • 05:53 DANA ID 0812•••••0000
+Transaction success!
+Payment to Yayasan Contoh Baik
+Total Payment Rp15.000
+Payment Method DANA Balance
+Transaction Detail
+CREATE SPLIT BILL
+SHARE
+NEED SOME HELP?
