@@ -2,7 +2,13 @@
 
 Foto struk kertas atau bagikan screenshot bukti bayar, dan Struffy mencatatnya sebagai pengeluaran. Semua dibaca di iPhone, tanpa server.
 
-![Demo: pilih total yang benar, simpan, lalu buka satu kategori di Rekap](docs/media/demo.gif)
+<img src="docs/media/demo.gif" width="300" alt="Demo: pilih total yang benar, isi tanggal, simpan, lalu buka Rekap sampai kalendernya">
+
+| Beranda | Cek hasil | Detail | Rekap |
+| --- | --- | --- | --- |
+| <img src="docs/media/beranda.png" width="200" alt="Beranda dengan total bulan ini, kode batang per transaksi, dan daftar belanja"> | <img src="docs/media/cek.png" width="200" alt="Cek hasil dengan total dan tanggal yang ragu distabilo"> | <img src="docs/media/detail.png" width="200" alt="Detail transaksi dengan struk digital di bawahnya"> | <img src="docs/media/rekap.png" width="200" alt="Rekap dengan kalender belanja per tanggal"> |
+
+Semua datanya contoh.
 
 ## Masalahnya
 
@@ -132,7 +138,7 @@ Cara menambah fixture dari foto sendiri ada di [README fixture](ReceiptKit/Tests
 
 ## Status portofolio
 
-- [ ] Kumpulan uji minimal 150 struk dan screenshot asli (sekarang 18, lihat Akurasi)
+- [ ] Kumpulan uji minimal 150 struk dan screenshot asli (sekarang 22, lihat Akurasi)
 - [ ] TestFlight dipakai minimal 10 orang di luar pengembang (sekarang 0 penguji, lihat [checklist TestFlight](docs/testflight-checklist.md))
 - [ ] Catatan masukan penguji di [docs/feedback.md](docs/feedback.md)
 - [x] README yang menjelaskan alasan diproses di perangkat dan cara menangani hasil ragu
