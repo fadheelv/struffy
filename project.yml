@@ -95,5 +95,12 @@ schemes:
       targets:
         Struffy: all
         StruffyTests: [test]
+    run:
+      # Centang di Product > Scheme > Edit Scheme untuk menjalankan aplikasi dengan data contoh.
+      commandLineArguments:
+        "-contoh": false
+        "-kosong": false
+        "-ragu": false
+        "-tersimpan": false
     test:
       targets: [StruffyTests]

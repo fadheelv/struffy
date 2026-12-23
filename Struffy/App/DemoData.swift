@@ -9,9 +9,9 @@ import UIKit
 enum DemoData {
     static var isEnabled: Bool { CommandLine.arguments.contains("-contoh") }
 
-    static func container() throws -> ModelContainer {
+    static func container(isEmpty: Bool = CommandLine.arguments.contains("-kosong")) throws -> ModelContainer {
         let container = try SharedStore.container(inMemory: true)
-        guard !CommandLine.arguments.contains("-kosong") else { return container }
+        guard !isEmpty else { return container }
         let photo = savePhoto()
         let today = Calendar.jakarta.startOfDay(for: .now)
         // Mundur sekian hari dari hari ini, supaya bulan berjalan selalu terisi.
@@ -41,16 +41,15 @@ enum DemoData {
 
     /// `-ragu` membuka layar Cek hasil. `-tersimpan` memunculkan notifikasi setelah struk tercatat.
     static func apply(to model: CaptureModel, in container: ModelContainer) {
-        if let pending = review() { model.showDemo(pending) }
+        if CommandLine.arguments.contains("-ragu"), let pending = review() { model.showDemo(pending) }
         if CommandLine.arguments.contains("-tersimpan"),
            let saved = try? container.mainContext.fetch(FetchDescriptor<Transaction>()).max(by: { $0.createdAt < $1.createdAt }) {
             model.showDemo(saved)
         }
     }
 
-    private static func review() -> CaptureModel.Pending? {
-        guard CommandLine.arguments.contains("-ragu"), let photo = savePhoto()
-        else { return nil }
+    static func review() -> CaptureModel.Pending? {
+        guard let photo = savePhoto() else { return nil }
         return CaptureModel.Pending(
             fields: ReceiptFields(merchant: "Warung Bu Tini", date: nil, total: nil, adminFee: nil, source: .paperReceipt),
             reasons: [.totalAmbiguous([32_000, 35_200]), .dateMissing],
