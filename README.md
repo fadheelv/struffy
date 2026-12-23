@@ -2,7 +2,7 @@
 
 Foto struk kertas atau bagikan screenshot bukti bayar, dan Struffy mencatatnya sebagai pengeluaran. Semua dibaca di iPhone, tanpa server.
 
-![Demo: cek hasil yang ragu, simpan, lalu lihat rekap bulanan](docs/media/demo.gif)
+![Demo: pilih total yang benar, simpan, lalu buka satu kategori di Rekap](docs/media/demo.gif)
 
 ## Masalahnya
 
