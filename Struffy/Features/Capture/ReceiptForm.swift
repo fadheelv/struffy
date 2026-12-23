@@ -95,7 +95,7 @@ struct ReceiptForm: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Kategori").foregroundStyle(Theme.fadedInk)
             // Tiga kolom supaya keenam pilihan terlihat sekaligus. Dengan teks besar kolomnya berkurang sendiri.
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: 8)], spacing: 8) {
+            TileGrid(minimumWidth: tileWidth) {
                 ForEach(Categorizer.all, id: \.self) { name in
                     CategoryTile(name: name, isSelected: draft.category == name) { draft.category = name }
                 }
@@ -148,6 +148,37 @@ struct ReceiptFormBar: View {
     }
 }
 
+/// Petak dengan ukuran yang selalu sama. LazyVGrid hanya menyamakan lebarnya,
+/// jadi satu nama yang turun ke baris kedua membuat petaknya lebih tinggi dari yang lain.
+private struct TileGrid: Layout {
+    let minimumWidth: CGFloat
+    var spacing: CGFloat = 7
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 320, height: 0)).width
+        let (columns, tile) = tiles(in: width, subviews)
+        let rows = CGFloat((subviews.count + columns - 1) / columns)
+        return CGSize(width: width, height: rows * tile.height + max(rows - 1, 0) * spacing)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let (columns, tile) = tiles(in: bounds.width, subviews)
+        for (index, subview) in subviews.enumerated() {
+            let origin = CGPoint(
+                x: bounds.minX + CGFloat(index % columns) * (tile.width + spacing),
+                y: bounds.minY + CGFloat(index / columns) * (tile.height + spacing))
+            subview.place(at: origin, proposal: ProposedViewSize(tile))
+        }
+    }
+
+    private func tiles(in width: CGFloat, _ subviews: Subviews) -> (columns: Int, size: CGSize) {
+        let columns = max(Int((width + spacing) / (minimumWidth + spacing)), 1)
+        let tileWidth = max((width - CGFloat(columns - 1) * spacing) / CGFloat(columns), 0)
+        let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: tileWidth, height: nil)).height }.max() ?? 0
+        return (columns, CGSize(width: tileWidth, height: height))
+    }
+}
+
 private struct CategoryTile: View {
     let name: String
     let isSelected: Bool
@@ -158,12 +189,12 @@ private struct CategoryTile: View {
         Button(action: action) {
             VStack(spacing: 5) {
                 StruffyGlyph(StruffyIcon(category: name), size: 26)
-                Text(name).font(.caption.weight(.semibold)).multilineTextAlignment(.center)
+                Text(name).font(.caption.weight(.semibold)).tracking(-0.2).multilineTextAlignment(.center)
             }
             .foregroundStyle(isSelected ? .white : Theme.ink)
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 2)
             .padding(.vertical, 9)
-            .frame(maxWidth: .infinity, minHeight: 66)
+            .frame(maxWidth: .infinity, minHeight: 66, maxHeight: .infinity)
             .background { if isSelected { shape.fill(Theme.color(for: name)) } }
             .overlay { if !isSelected { shape.stroke(Theme.fadedInk.opacity(0.6)) } }
             .contentShape(shape)
