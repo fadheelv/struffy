@@ -75,12 +75,22 @@ private struct ReceiptTotalFont: ViewModifier {
     init(size: CGFloat) { _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle) }
 
     func body(content: Content) -> some View {
-        content.font(.system(size: size, weight: .heavy).width(.compressed).monospacedDigit())
+        content.font(.system(size: size, weight: .heavy).width(.compressed).monospacedDigit()).fontDesign(.default)
+    }
+}
+
+extension UIFont {
+    /// Pasangan `struffyText()` untuk bagian yang masih UIKit.
+    static func rounded(size: CGFloat, weight: UIFont.Weight) -> UIFont {
+        let base = UIFont.systemFont(ofSize: size, weight: weight)
+        return base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? base
     }
 }
 
 extension View {
     func receiptTotal(size: CGFloat) -> some View { modifier(ReceiptTotalFont(size: size)) }
+    /// Huruf bulat untuk semua teks, sekarakter dengan maskot dan tulisan Struffy. Hanya angka total yang memakai huruf cetak struk.
+    func struffyText() -> some View { fontDesign(.rounded) }
 }
 
 extension Date {

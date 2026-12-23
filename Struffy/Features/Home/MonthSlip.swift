@@ -138,7 +138,7 @@ private struct TransactionRow: View {
             CategoryBadge(category: transaction.category)
             VStack(alignment: .leading, spacing: 2) {
                 Text(transaction.merchant)
-                    .font(.body.weight(.medium))
+                    .font(.body.weight(.semibold))
                     .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                 HStack(spacing: 6) {
                     Text(transaction.category).lineLimit(1)

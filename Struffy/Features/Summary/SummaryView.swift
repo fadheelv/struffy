@@ -236,7 +236,7 @@ private struct CategorySection: View {
         HStack(spacing: 10) {
             nameAndAmount(typeSize, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(transaction.merchant).font(.subheadline.weight(.medium)).lineLimit(2)
+                    Text(transaction.merchant).font(.subheadline.weight(.semibold)).lineLimit(2)
                     Text(transaction.date.dayTitle).font(.caption).foregroundStyle(Theme.fadedInk)
                 }
                 .multilineTextAlignment(.leading)
@@ -274,7 +274,7 @@ private struct CategoryLine: View {
             CategoryBadge(category: category.name)
             VStack(alignment: .leading, spacing: 6) {
                 nameAndAmount(typeSize, spacing: 8) {
-                    Text(category.name).fontWeight(.medium).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(category.name).fontWeight(.semibold).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                     Text(Rupiah.format(category.amount)).fontWeight(.semibold).monospacedDigit().layoutPriority(1)
                 }
                 GeometryReader { proxy in

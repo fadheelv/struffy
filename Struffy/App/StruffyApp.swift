@@ -13,6 +13,11 @@ struct StruffyApp: App {
     @State private var seenChange = SharedStore.lastChange
 
     init() {
+        // Judul navigasi digambar UIKit, jadi tidak ikut `struffyText()`.
+        UINavigationBar.appearance().titleTextAttributes = [
+            .font: UIFontMetrics(forTextStyle: .headline)
+                .scaledFont(for: .rounded(size: 17, weight: .semibold), maximumPointSize: 22),
+        ]
         do {
             let container = try Self.makeContainer()
             self.container = container
@@ -61,6 +66,7 @@ struct StruffyApp: App {
                         description: Text("Tutup Struffy lalu buka lagi. Catatanmu tidak dihapus."))
                 }
             }
+            .struffyText()
             .tint(Theme.accent)
             .environment(\.locale, Locale(identifier: "id_ID"))
             .environment(\.calendar, .jakarta)

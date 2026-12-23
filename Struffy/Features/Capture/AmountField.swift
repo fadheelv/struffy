@@ -22,7 +22,7 @@ struct AmountField: View {
     private var font: UIFont {
         let base = style == .total
             ? UIFont.systemFont(ofSize: totalSize, weight: .heavy, width: .compressed)
-            : UIFont.systemFont(ofSize: rowSize, weight: .medium)
+            : UIFont.rounded(size: rowSize, weight: .medium)
         let digits: [UIFontDescriptor.FeatureKey: Int] = [
             .type: kNumberSpacingType, .selector: kMonospacedNumbersSelector,
         ]

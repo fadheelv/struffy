@@ -23,6 +23,7 @@ private struct PreviewScreen<Content: View>: View {
     var body: some View {
         content(model)
             .modelContainer(container)
+            .struffyText()
             .tint(Theme.accent)
             .environment(\.locale, Locale(identifier: "id_ID"))
             .environment(\.calendar, .jakarta)
