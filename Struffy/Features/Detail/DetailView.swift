@@ -1,5 +1,7 @@
+import ReceiptKit
 import SwiftUI
 
+/// Satu transaksi sebagai struk. Isiannya baru muncul setelah Ubah ditekan, karena layar ini lebih sering dibaca daripada diubah.
 struct DetailView: View {
     let transaction: Transaction
     let model: CaptureModel
@@ -10,37 +12,36 @@ struct DetailView: View {
     @FocusState private var focus: ReceiptForm.Field?
     @State private var asksToDelete = false
     @State private var isDeleted = false
+    @State private var isEditing: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(transaction: Transaction, model: CaptureModel) {
+    init(transaction: Transaction, model: CaptureModel, isEditing: Bool = false) {
         self.transaction = transaction
         self.model = model
         _draft = State(initialValue: ReceiptDraft(transaction: transaction))
+        _isEditing = State(initialValue: isEditing)
     }
 
     var body: some View {
         // Setelah dihapus, data transaksi tidak boleh dibaca lagi selama layar ini menutup.
-        if isDeleted { Color.clear } else { form }
+        if isDeleted { Color.clear } else { screen }
     }
 
-    private var form: some View {
+    private var screen: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                if let photo = transaction.photoFilename {
-                    ReceiptPhoto(filename: photo, maxHeight: 110).rotationEffect(.degrees(1.5))
-                        #if DEBUG
-                        .modifier(OCRExportMenu(lines: transaction.ocrLines, name: transaction.id.uuidString))
-                        #endif
-                }
-                VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 16) {
+                if isEditing {
                     ReceiptForm(draft: $draft, focus: $focus)
                     DashedRule()
                     deleteButton
+                } else {
+                    receipt
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 22)
-                .padding(.bottom, 20)
-                .paper()
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 26)
+            .padding(.bottom, 24)
+            .paper()
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
             .contentShape(Rectangle())
@@ -48,20 +49,109 @@ struct DetailView: View {
         }
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if hasChanges || focus != nil {
-                ReceiptFormBar(focus: $focus, save: save)
-                    .transition(.move(edge: .bottom))
+            if isEditing {
+                ReceiptFormBar(focus: $focus, save: save).transition(.move(edge: .bottom))
             }
         }
-        .animation(.snappy, value: hasChanges || focus != nil)
         .counterScreen()
-        .navigationTitle("Detail")
+        .navigationTitle(isEditing ? "Ubah" : "Detail")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(isEditing)
+        .toolbar {
+            if isEditing {
+                ToolbarItem(placement: .cancellationAction) { Button("Batal", action: cancel) }
+            } else {
+                ToolbarItem(placement: .primaryAction) { Button("Ubah") { withAnimation(.snappy) { isEditing = true } } }
+            }
+        }
         .scrollDismissesKeyboard(.interactively)
         .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {}
     }
 
-    private var hasChanges: Bool { draft != ReceiptDraft(transaction: transaction) }
+    // MARK: Struk
+
+    @ViewBuilder private var receipt: some View {
+        HStack(spacing: 14) {
+            CategoryBadge(category: transaction.category)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(transaction.merchant).font(.title2.bold())
+                Text(transaction.date.fullTitle).font(.subheadline).foregroundStyle(Theme.fadedInk)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        DashedRule()
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Total").font(.subheadline.weight(.medium)).foregroundStyle(Theme.fadedInk)
+            Text(Rupiah.format(transaction.spent)).receiptTotal(size: 84).lineLimit(1).minimumScaleFactor(0.5)
+        }
+        .accessibilityElement(children: .combine)
+        if let fee = transaction.adminFee {
+            fact("Harga") { Text(Rupiah.format(transaction.total)).monospacedDigit() }
+            fact("Biaya admin") { Text(Rupiah.format(fee)).monospacedDigit() }
+        }
+        DashedRule()
+        fact("Kategori") { categoryMenu }
+        fact("Dicatat dari") { Text(Theme.sourceName(transaction.source) ?? paperOrScreenshot) }
+        if let photo = transaction.photoFilename {
+            DashedRule()
+            ReceiptPhoto(filename: photo, maxHeight: 280)
+                .padding(.vertical, 12)
+                #if DEBUG
+                .modifier(OCRExportMenu(lines: transaction.ocrLines, name: transaction.id.uuidString))
+                #endif
+        }
+    }
+
+    private var paperOrScreenshot: String {
+        transaction.source == PaymentSource.paperReceipt.rawValue ? "Struk kertas" : "Screenshot"
+    }
+
+    /// Bisa diganti tanpa membuka isian.
+    private var categoryMenu: some View {
+        Menu {
+            Picker("Kategori", selection: Binding(get: { transaction.category }, set: change)) {
+                ForEach(Categorizer.all, id: \.self) { Text($0) }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text(transaction.category)
+                Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
+            }
+            .foregroundStyle(Theme.accent)
+            .frame(minHeight: 44)
+        }
+        .accessibilityLabel("Kategori, \(transaction.category)")
+    }
+
+    private func fact(_ title: String, @ViewBuilder value: () -> some View) -> some View {
+        // Di ukuran teks besar isinya pindah ke bawah judulnya, supaya tidak terpotong.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 16))
+        return layout {
+            Text(title).foregroundStyle(Theme.fadedInk)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            value().fontWeight(.medium)
+        }
+        .frame(minHeight: 32)
+    }
+
+    // MARK: Tindakan
+
+    private func change(category: String) {
+        draft.category = category
+        do {
+            try model.update(transaction, with: draft)
+        } catch {
+            draft = ReceiptDraft(transaction: transaction)
+            problem = "Perubahan tidak bisa disimpan. Coba lagi."
+        }
+    }
+
+    private func cancel() {
+        focus = nil
+        draft = ReceiptDraft(transaction: transaction)
+        withAnimation(.snappy) { isEditing = false }
+    }
 
     private var deleteButton: some View {
         Button(role: .destructive) { asksToDelete = true } label: {
@@ -83,7 +173,7 @@ struct DetailView: View {
         guard problem == nil else { return }
         do {
             try model.update(transaction, with: draft)
-            dismiss()
+            withAnimation(.snappy) { isEditing = false }
         } catch {
             problem = "Perubahan tidak bisa disimpan. Coba lagi."
         }

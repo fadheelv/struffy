@@ -104,6 +104,7 @@ extension Date {
     }
     private static let day = style("EEEE, d MMMM")
     private static let date = style("d MMMM")
+    private static let full = style("EEEE, d MMMM yyyy")
     private static let month = style("MMMM yyyy")
     private static let monthOnly = style("MMMM")
 
@@ -114,6 +115,8 @@ extension Date {
         if calendar.isDateInYesterday(self) { return "Kemarin" }
         return Self.day.string(from: self)
     }
+    /// "Selasa, 22 Desember 2026"
+    var fullTitle: String { Self.full.string(from: self) }
     /// "22 Desember"
     var dateTitle: String { Self.date.string(from: self) }
     /// "Desember"

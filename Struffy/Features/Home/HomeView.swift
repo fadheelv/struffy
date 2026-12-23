@@ -8,7 +8,7 @@ struct HomeView: View {
     @Query(sort: [SortDescriptor(\Transaction.date, order: .reverse), SortDescriptor(\Transaction.createdAt, order: .reverse)])
     private var transactions: [Transaction]
 
-    enum Route: Hashable { case detail(Transaction), summary(Date) }
+    enum Route: Hashable { case detail(Transaction, isEditing: Bool = false), summary(Date) }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var path: [Route] = []
@@ -70,7 +70,8 @@ struct HomeView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { route in
                 switch route {
-                case .detail(let transaction): DetailView(transaction: transaction, model: model)
+                case .detail(let transaction, let isEditing):
+                    DetailView(transaction: transaction, model: model, isEditing: isEditing)
                 case .summary(let month): SummaryView(month: month)
                 }
             }
@@ -220,7 +221,7 @@ struct HomeView: View {
             if let toast = model.toast, path.isEmpty {
                 SavedToast(transaction: toast, batch: model.batch) {
                     model.toast = nil
-                    path = [.detail(toast)]
+                    path = [.detail(toast, isEditing: true)]
                 }
                 .padding(.bottom, 12)
                 .transition(.move(edge: .bottom).combined(with: .opacity))

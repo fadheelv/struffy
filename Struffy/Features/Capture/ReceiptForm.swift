@@ -37,7 +37,8 @@ struct ReceiptForm: View {
 
     private var total: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Total").font(.subheadline.weight(.medium)).foregroundStyle(Theme.fadedInk)
+            Text(draft.adminFee == nil ? "Total" : "Total sebelum biaya admin")
+                .font(.subheadline.weight(.medium)).foregroundStyle(Theme.fadedInk)
             AmountField(title: "Total", placeholder: "Isi total", style: .total, amount: $draft.total)
                 .focused(focus, equals: .total)
                 .highlighted(draft.total == nil && isTotalDoubtful)

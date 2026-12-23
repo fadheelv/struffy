@@ -68,4 +68,8 @@ final class MonthReportTests: XCTestCase {
         XCTAssertNil(MonthComparison([now, transaction("A", 5_000, day(20, month: 11))], month: day(1), today: day(25)))
         XCTAssertNil(MonthComparison([transaction("A", 5_000, day(3, month: 11))], month: day(1), today: day(25)))
     }
+
+    func testFullTitleIncludesTheYear() {
+        XCTAssertEqual(day(22).fullTitle, "Selasa, 22 Desember 2026")
+    }
 }
