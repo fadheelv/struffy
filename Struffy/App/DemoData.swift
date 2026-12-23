@@ -40,11 +40,23 @@ enum DemoData {
     }
 
     /// `-ragu` membuka layar Cek hasil. `-tersimpan` memunculkan notifikasi setelah struk tercatat.
+    /// `-banyak` memproses beberapa gambar seperti hasil kamera, karena simulator tidak punya kamera.
     static func apply(to model: CaptureModel, in container: ModelContainer) {
         if CommandLine.arguments.contains("-ragu"), let pending = review() { model.showDemo(pending) }
         if CommandLine.arguments.contains("-tersimpan"),
            let saved = try? container.mainContext.fetch(FetchDescriptor<Transaction>()).max(by: { $0.createdAt < $1.createdAt }) {
             model.showDemo(saved)
+        }
+        if CommandLine.arguments.contains("-banyak") {
+            let date = Date.now.formatted(.verbatim(
+                "\(day: .twoDigits)/\(month: .twoDigits)/\(year: .defaultDigits)", timeZone: Calendar.jakarta.timeZone, calendar: .jakarta))
+            let texts = ["TOKO MAJU\nJl. Contoh No. 2\n\n\(date)\n\nTOTAL      41.000", receiptText,
+                         "APOTEK SEHAT\nJl. Contoh No. 3\n\n\(date)\n\nTOTAL      67.500", ""]
+            model.scan(texts.map { text in { receiptImage(text).cgImage } })
+            Task {
+                try? await Task.sleep(for: .seconds(3))
+                await model.readPages()
+            }
         }
     }
 
@@ -60,25 +72,26 @@ enum DemoData {
     private static func savePhoto() -> String? {
         let name = "contoh.jpg"
         try? FileManager.default.createDirectory(at: PhotoStore.folder, withIntermediateDirectories: true)
-        guard let data = receiptImage().jpegData(compressionQuality: 0.8),
+        guard let data = receiptImage(receiptText).jpegData(compressionQuality: 0.8),
               (try? data.write(to: PhotoStore.url(for: name), options: .atomic)) != nil else { return nil }
         return name
     }
 
-    private static func receiptImage() -> UIImage {
-        let text = """
-        WARUNG BU TINI
-        Jl. Contoh No. 1
+    private static let receiptText = """
+    WARUNG BU TINI
+    Jl. Contoh No. 1
 
-        Nasi ayam     1   22.000
-        Es teh        2   10.000
-        ------------------------
-        TOTAL             32.000
-        PB1 10%            3.200
-        GRAND TOTAL       35.200
+    Nasi ayam     1   22.000
+    Es teh        2   10.000
+    ------------------------
+    TOTAL             32.000
+    PB1 10%            3.200
+    GRAND TOTAL       35.200
 
-        Terima kasih
-        """
+    Terima kasih
+    """
+
+    private static func receiptImage(_ text: String) -> UIImage {
         let size = CGSize(width: 640, height: 640)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1

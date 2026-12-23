@@ -23,16 +23,30 @@ final class CaptureModel {
     /// Satu halaman hasil pindai. Gambarnya baru dibuka saat gilirannya, supaya banyak halaman tidak memenuhi memori.
     typealias Page = @MainActor () -> CGImage?
 
+    struct Batch: Equatable {
+        let saved: Int
+        let count: Int
+        let spent: Int
+    }
+
+    private enum Question { case review(Pending), duplicate(Pending), message(String) }
+
     enum ReviewOutcome { case saved, duplicate }
 
     private(set) var isReading = false
     private(set) var review: Pending?
     private(set) var duplicate: Pending?
-    /// Halaman yang belum dibaca, dan posisi halaman yang sedang dibaca.
+    var message: String? { didSet { if message == nil { finishIfDone() } } }
+    /// Ada kalau `toast` merangkum beberapa foto sekaligus.
+    private(set) var batch: Batch?
+
+    /// Halaman yang belum dibaca, dan posisi halaman yang sedang dibaca. `pageCount` nol berarti tidak ada pemindaian.
     private var pages: [Page] = []
     private(set) var pageNumber = 0
     private(set) var pageCount = 0
-    var message: String?
+    /// Hasil yang perlu dijawab pengguna, ditunda sampai semua halaman terbaca.
+    private var questions: [Question] = []
+    @ObservationIgnored private var saved: [Transaction] = []
     var toast: Transaction?
 
     @ObservationIgnored private let coordinator: CaptureCoordinator
@@ -51,50 +65,96 @@ final class CaptureModel {
                          isDuplicate: draft.isDuplicate)
     }
 
-    var isBusy: Bool { isReading || !pages.isEmpty }
-    /// Halaman berikutnya menunggu sampai pertanyaan tentang halaman sebelumnya dijawab.
-    var canContinue: Bool { !pages.isEmpty && !isReading && review == nil && duplicate == nil && message == nil }
+    var isBusy: Bool { isReading || pageCount > 0 }
+    /// Masih ada halaman atau pertanyaan, dan tidak ada yang sedang ditampilkan.
+    var canContinue: Bool { !(pages.isEmpty && questions.isEmpty) && !isReading && !isAsking }
+    var waitingCount: Int { questions.count }
+    private var isAsking: Bool { review != nil || duplicate != nil || message != nil }
 
     func scan(_ new: [Page]) {
-        if pages.isEmpty { (pageNumber, pageCount) = (0, 0) }
         pages += new
         pageCount += new.count
     }
 
-    /// Memproses halaman satu per satu: tiap halaman satu struk. Berhenti kalau ada yang perlu dijawab pengguna.
+    /// Membaca semua halaman, tiap halaman satu struk, lalu menampilkan satu pertanyaan yang tertunda.
+    /// Dipanggil lagi setelah pertanyaan itu dijawab.
     func readPages() async {
-        while canContinue {
+        guard canContinue else { return }
+        var failures: [String] = []
+        while !pages.isEmpty {
             let page = pages.removeFirst()
             pageNumber += 1
+            var result = Question.message(CaptureMessage.failed)
             if let image = page() {
-                await capture(image, kind: .camera)
-            } else {
-                message = CaptureMessage.failed
+                guard let question = await read(image, kind: .camera) else { continue }
+                result = question
             }
-            if let text = message, pageCount > 1 { message = "Foto \(pageNumber): \(text)" }
+            if case .message(let text) = result {
+                failures.append(pageCount > 1 ? "Foto \(pageNumber): \(text)" : text)
+            } else {
+                questions.append(result)
+            }
         }
+        if !failures.isEmpty { questions.insert(.message(failures.joined(separator: "\n")), at: 0) }
+        if !questions.isEmpty { ask(questions.removeFirst()) }
+        finishIfDone()
     }
 
     func capture(_ image: CGImage, kind: InputKind) async {
-        guard !isReading else { return }
+        guard !isBusy else { return }
+        if let question = await read(image, kind: kind) { ask(question) }
+    }
+
+    /// `nil` kalau langsung tersimpan.
+    private func read(_ image: CGImage, kind: InputKind) async -> Question? {
         isReading = true
         defer { isReading = false }
         do {
             switch try await coordinator.process(image, kind: kind) {
             case .saved(let transaction):
-                toast = transaction
+                didSave(transaction)
+                return nil
             case .review(let fields, let reasons, let photo, let category, let lines):
-                review = Pending(fields: fields, reasons: reasons, photoFilename: photo, category: category, ocrLines: lines)
+                return .review(Pending(fields: fields, reasons: reasons, photoFilename: photo, category: category, ocrLines: lines))
             case .duplicate(let fields, let photo, let category, let lines):
-                duplicate = Pending(fields: fields, reasons: [], photoFilename: photo, category: category, ocrLines: lines)
+                return .duplicate(Pending(fields: fields, reasons: [], photoFilename: photo, category: category, ocrLines: lines))
             case .rejected(.incomingMoney):
-                message = CaptureMessage.incomingMoney
+                return .message(CaptureMessage.incomingMoney)
             }
         } catch CaptureError.noText {
-            message = CaptureMessage.noText
+            return .message(CaptureMessage.noText)
         } catch {
-            fail(CaptureMessage.failed, error)
+            Logger(subsystem: "com.fadhil.struffy", category: "capture").error("\(error)")
+            return .message(CaptureMessage.failed)
         }
+    }
+
+    private func ask(_ question: Question) {
+        switch question {
+        case .review(let pending): review = pending
+        case .duplicate(let pending): duplicate = pending
+        case .message(let text): message = text
+        }
+    }
+
+    private func didSave(_ transaction: Transaction) {
+        if pageCount > 1 {
+            saved.append(transaction)
+        } else {
+            batch = nil
+            toast = transaction
+        }
+    }
+
+    /// Menutup pemindaian dan merangkumnya, setelah semua halaman terbaca dan semua pertanyaan terjawab.
+    private func finishIfDone() {
+        guard pageCount > 0, pages.isEmpty, questions.isEmpty, !isReading, !isAsking else { return }
+        if let last = saved.last {
+            batch = Batch(saved: saved.count, count: pageCount, spent: saved.reduce(0) { $0 + $1.spent })
+            toast = last
+        }
+        saved = []
+        (pageNumber, pageCount) = (0, 0)
     }
 
     /// Melempar `CaptureError` kalau isian belum lengkap. Duplikat baru disimpan setelah pengguna setuju.
@@ -106,7 +166,8 @@ final class CaptureModel {
             fields, category: draft.category, photoFilename: pending.photoFilename, ocrLines: pending.ocrLines)
         review = nil
         if let id = pending.draftID { drafts.remove(id) }
-        toast = transaction
+        didSave(transaction)
+        finishIfDone()
         if draft.category != pending.category { try coordinator.remember(draft.category, for: fields.merchant) }
         return .saved
     }
@@ -117,14 +178,16 @@ final class CaptureModel {
             if let id = review.draftID { drafts.remove(id) }
         }
         review = nil
+        finishIfDone()
     }
 
     func saveDuplicate() {
         guard let pending = duplicate else { return }
         duplicate = nil
+        defer { finishIfDone() }
         do {
-            toast = try coordinator.save(
-                pending.fields, category: pending.category, photoFilename: pending.photoFilename, ocrLines: pending.ocrLines)
+            didSave(try coordinator.save(
+                pending.fields, category: pending.category, photoFilename: pending.photoFilename, ocrLines: pending.ocrLines))
         } catch {
             PhotoStore.delete(pending.photoFilename)
             fail("Transaksi tidak bisa disimpan. Coba lagi.", error)
@@ -134,6 +197,7 @@ final class CaptureModel {
     func discardDuplicate() {
         if let duplicate { PhotoStore.delete(duplicate.photoFilename) }
         duplicate = nil
+        finishIfDone()
     }
 
     func update(_ transaction: Transaction, with draft: ReceiptDraft) throws {
@@ -145,6 +209,7 @@ final class CaptureModel {
 
     func delete(_ transaction: Transaction) throws {
         if toast?.id == transaction.id { toast = nil }
+        saved.removeAll { $0.id == transaction.id }
         try coordinator.delete(transaction)
     }
 

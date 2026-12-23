@@ -4,6 +4,8 @@ import SwiftUI
 /// Sobekan struk kecil: nama toko dan nominalnya, dicap "Tersimpan", dengan tombol Ubah.
 struct SavedToast: View {
     let transaction: Transaction
+    /// Ada kalau sobekan ini merangkum beberapa foto. Tombol Ubah tidak tampil, karena struknya lebih dari satu.
+    var batch: CaptureModel.Batch?
     let onEdit: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -15,15 +17,17 @@ struct SavedToast: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
         layout {
             VStack(alignment: .leading, spacing: 2) {
-                Text(transaction.merchant).font(.subheadline.weight(.medium)).lineLimit(1)
-                Text(Rupiah.format(transaction.spent)).receiptTotal(size: 30).lineLimit(1).minimumScaleFactor(0.6)
+                Text(batch.map(title) ?? transaction.merchant).font(.subheadline.weight(.medium)).lineLimit(1)
+                Text(Rupiah.format(batch?.spent ?? transaction.spent)).receiptTotal(size: 30).lineLimit(1).minimumScaleFactor(0.6)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             stamp
-            Button("Ubah", action: onEdit)
-                .font(.subheadline.bold())
-                .foregroundStyle(Theme.accent)
-                .frame(minWidth: 44, minHeight: 44)
+            if batch == nil {
+                Button("Ubah", action: onEdit)
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Theme.accent)
+                    .frame(minWidth: 44, minHeight: 44)
+            }
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 16)
@@ -39,6 +43,10 @@ struct SavedToast: View {
             if !reduceMotion { try? await Task.sleep(for: .milliseconds(350)) }
             withAnimation(reduceMotion ? nil : .spring(duration: 0.28, bounce: 0.35)) { isStamped = true }
         }
+    }
+
+    private func title(_ batch: CaptureModel.Batch) -> String {
+        batch.saved == batch.count ? "\(batch.count) struk" : "\(batch.saved) dari \(batch.count) struk"
     }
 
     private var stamp: some View {

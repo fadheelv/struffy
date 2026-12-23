@@ -93,7 +93,7 @@ struct HomeView: View {
         }
         .sheet(item: Binding(get: { model.review }, set: { _ in })) { ReviewView(pending: $0, model: model) }
         .onChange(of: model.canContinue) { _, canContinue in
-            guard canContinue, model.pageNumber > 0 else { return }
+            guard canContinue, model.pageNumber > 0, !model.isReading else { return }
             Task {
                 // Layar Cek hasil atau pesan sebelumnya ditutup dulu.
                 try? await Task.sleep(for: .milliseconds(500))
@@ -221,7 +221,7 @@ struct HomeView: View {
     private var bottomBar: some View {
         VStack(spacing: 0) {
             if let toast = model.toast, path.isEmpty {
-                SavedToast(transaction: toast) {
+                SavedToast(transaction: toast, batch: model.batch) {
                     model.toast = nil
                     path = [.detail(toast)]
                 }
@@ -232,7 +232,7 @@ struct HomeView: View {
                 if model.isBusy {
                     HStack(spacing: 12) {
                         ProgressView().tint(Theme.ink)
-                        Text(model.pageCount > 1 ? "Membaca foto \(max(model.pageNumber, 1)) dari \(model.pageCount)…" : "Membaca gambar…").font(.headline).foregroundStyle(Theme.ink)
+                        Text(busyText).font(.headline).foregroundStyle(Theme.ink)
                     }
                     .frame(minHeight: 54)
                 } else {
@@ -241,6 +241,11 @@ struct HomeView: View {
             }
         }
         .animation(.snappy, value: model.toast?.id)
+    }
+
+    private var busyText: String {
+        if !model.isReading, model.waitingCount > 0 { return "\(model.waitingCount) struk lagi perlu dicek" }
+        return model.pageCount > 1 ? "Membaca foto \(max(model.pageNumber, 1)) dari \(model.pageCount)…" : "Membaca gambar…"
     }
 
     @ViewBuilder private var captureButtons: some View {
@@ -282,7 +287,6 @@ struct HomeView: View {
             return
         }
         lastWasCamera = false
-        model.scan([]) // Menghapus hitungan foto dari pemindaian sebelumnya.
         await model.capture(image, kind: .screenshot)
     }
 }

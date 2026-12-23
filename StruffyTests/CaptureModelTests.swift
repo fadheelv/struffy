@@ -133,37 +133,69 @@ final class CaptureModelTests: XCTestCase {
         XCTAssertEqual(blank.message, "Teks tidak terbaca. Coba foto ulang dengan cahaya lebih terang.")
     }
 
-    func testEveryScannedPageIsSaved() async throws {
+    func testEveryScannedPageIsSavedAndSummarized() async throws {
         let model = model(pages: [receipt, "TOKO B\n22/12/2026\nTOTAL 9.000"])
         model.scan([{ self.image }, { self.image }])
         XCTAssertTrue(model.isBusy)
         await model.readPages()
         XCTAssertEqual(try stored().map(\.total).sorted(), [7500, 9000])
         XCTAssertFalse(model.isBusy)
+        XCTAssertNotNil(model.toast)
+        XCTAssertEqual(model.batch, .init(saved: 2, count: 2, spent: 16_500))
     }
 
-    func testNextPageWaitsForReview() async throws {
-        let model = model(pages: [ambiguous, "TOKO B\n22/12/2026\nTOTAL 9.000"])
-        model.scan([{ self.image }, { self.image }])
+    func testSinglePageHasNoSummary() async throws {
+        let model = model(receipt)
+        model.scan([{ self.image }])
         await model.readPages()
-        XCTAssertNotNil(model.review)
-        XCTAssertFalse(model.canContinue)
-        XCTAssertEqual(try stored().count, 0)
+        XCTAssertEqual(model.toast?.total, 7500)
+        XCTAssertNil(model.batch)
+        XCTAssertFalse(model.isBusy)
+    }
+
+    func testReviewComesAfterAllPagesAreRead() async throws {
+        let model = model(pages: [ambiguous, "TOKO B\n22/12/2026\nTOTAL 9.000", ambiguous])
+        model.scan([{ self.image }, { self.image }, { self.image }])
+        await model.readPages()
+        XCTAssertEqual(try stored().map(\.total), [9000])
+        XCTAssertNil(model.toast)
+        let first = try XCTUnwrap(model.review)
+        XCTAssertEqual(model.waitingCount, 1)
 
         model.cancelReview()
         XCTAssertTrue(model.canContinue)
         await model.readPages()
-        XCTAssertEqual(try stored().map(\.total), [9000])
+        let second = try XCTUnwrap(model.review)
+        XCTAssertNotEqual(first.id, second.id)
+        var draft = ReceiptDraft(fields: second.fields, category: second.category)
+        draft.total = 22_000
+        _ = try model.finishReview(draft)
+        XCTAssertFalse(model.isBusy)
+        XCTAssertEqual(model.batch, .init(saved: 2, count: 3, spent: 31_000))
     }
 
-    func testUnreadablePageIsNamedAndDoesNotStopTheRest() async throws {
+    func testDuplicateInBatchIsAskedAtTheEnd() async throws {
+        let model = model(pages: [receipt, receipt, "TOKO B\n22/12/2026\nTOTAL 9.000"])
+        model.scan([{ self.image }, { self.image }, { self.image }])
+        await model.readPages()
+        XCTAssertEqual(try stored().count, 2)
+        XCTAssertNotNil(model.duplicate)
+        model.discardDuplicate()
+        XCTAssertEqual(model.batch, .init(saved: 2, count: 3, spent: 16_500))
+    }
+
+    func testUnreadablePagesAreNamedInOneMessage() async throws {
         let model = model(pages: ["", receipt])
-        model.scan([{ self.image }, { self.image }])
+        model.scan([{ self.image }, { self.image }, { nil }])
         await model.readPages()
-        XCTAssertEqual(model.message, "Foto 1: Teks tidak terbaca. Coba foto ulang dengan cahaya lebih terang.")
-        model.message = nil
-        await model.readPages()
+        XCTAssertEqual(model.message, """
+            Foto 1: Teks tidak terbaca. Coba foto ulang dengan cahaya lebih terang.
+            Foto 3: Gambar tidak bisa diproses. Coba lagi.
+            """)
         XCTAssertEqual(try stored().map(\.total), [7500])
+        model.message = nil
+        XCTAssertFalse(model.isBusy)
+        XCTAssertEqual(model.batch, .init(saved: 1, count: 3, spent: 7500))
     }
 
     func testBrokenPageShowsMessage() async throws {
@@ -171,7 +203,19 @@ final class CaptureModelTests: XCTestCase {
         model.scan([{ nil }])
         await model.readPages()
         XCTAssertEqual(model.message, "Gambar tidak bisa diproses. Coba lagi.")
+        model.message = nil
         XCTAssertFalse(model.isBusy)
+        XCTAssertNil(model.toast)
+    }
+
+    func testDeletedTransactionLeavesTheSummary() async throws {
+        let model = model(pages: [receipt, ambiguous])
+        model.scan([{ self.image }, { self.image }])
+        await model.readPages()
+        try model.delete(XCTUnwrap(try stored().first))
+        model.cancelReview()
+        XCTAssertNil(model.toast)
+        XCTAssertNil(model.batch)
     }
 
     func testDraftRules() {
