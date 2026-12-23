@@ -107,7 +107,7 @@ struct SummaryView: View {
         } label: {
             Image(systemName: icon).font(.headline).frame(width: 44, height: 44)
         }
-        .foregroundStyle(Theme.palette.accent)
+        .foregroundStyle(Theme.accent)
         .accessibilityLabel(label)
     }
 }
@@ -160,6 +160,9 @@ private struct CategoryLine: View {
     let category: MonthReport.Category
     let total: Int
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isDrawn = false
+
     private var share: Double { Double(category.amount) / Double(max(total, 1)) }
 
     var body: some View {
@@ -174,7 +177,7 @@ private struct CategoryLine: View {
                 GeometryReader { proxy in
                     Rectangle()
                         .fill(Theme.color(for: category.name))
-                        .frame(width: max(proxy.size.width * share, 4))
+                        .frame(width: isDrawn ? max(proxy.size.width * share, 4) : 0)
                 }
                 .frame(height: 6)
                 HStack {
@@ -187,5 +190,6 @@ private struct CategoryLine: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .onAppear { withAnimation(reduceMotion ? nil : .snappy(duration: 0.6).delay(0.15)) { isDrawn = true } }
     }
 }

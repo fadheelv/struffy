@@ -20,6 +20,12 @@ targets:
       path: Struffy/Struffy.entitlements
       properties:
         com.apple.security.application-groups: [group.com.fadhil.struffy]
+    info:
+      path: Struffy/Info.plist
+      properties:
+        # Layar pembuka langsung biru, supaya tidak ada kilatan putih sebelum mesin struknya tampil.
+        UILaunchScreen:
+          UIColorName: LaunchBackground
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.fadhil.struffy
@@ -27,7 +33,6 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_NSCameraUsageDescription: "Kamera dipakai untuk memfoto struk."
         # Hanya enkripsi bawaan iOS, jadi pertanyaan export compliance tidak muncul di setiap upload.

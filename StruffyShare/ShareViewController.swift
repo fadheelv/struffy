@@ -66,7 +66,8 @@ private struct ShareView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PrinterSlot(isBusy: !status.isDone).zIndex(1)
+            PrinterSlot()
+                .overlay(alignment: .trailing) { PrinterLight(isBusy: !status.isDone).padding(.trailing, 8) }
             VStack(spacing: 18) {
                 Text(status.message)
                     .font(.headline)

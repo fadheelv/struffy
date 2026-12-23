@@ -58,6 +58,23 @@ struct MonthReport: Identifiable {
             .sorted { $0.date > $1.date }
     }
 
+    struct Bar {
+        let title: String
+        let category: String
+        let amount: Int
+    }
+
+    /// Batang untuk kode batang belanja, dari awal bulan. Lebih dari 40 batang terlalu tipis untuk dilihat
+    /// dan dipilih jari, jadi digabung per kategori.
+    var bars: [Bar] {
+        guard transactions.count <= 40 else {
+            return categories.map { Bar(title: $0.name, category: $0.name, amount: $0.amount) }
+        }
+        return transactions.reversed().map {
+            Bar(title: "\($0.merchant), \($0.date.dateTitle)", category: $0.category, amount: $0.spent)
+        }
+    }
+
     var biggest: Transaction? { transactions.max { $0.spent < $1.spent } }
 
     /// Toko yang didatangi minimal dua kali. Struk tanpa nama tidak dihitung sebagai satu toko.

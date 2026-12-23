@@ -2,46 +2,80 @@ import ReceiptKit
 import SwiftUI
 
 /// Kepala struk satu bulan: total besar, kode batang belanja, dan keterangan warnanya.
-struct MonthHeader: View {
+/// Selama kode batang dipindai, judul dan angka besarnya mengikuti transaksi di bawah sinar.
+struct MonthHeader<Destination: Hashable>: View {
     let report: MonthReport
     let isCurrent: Bool
+    let destination: Destination
+    var sweep = 0
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var scanned: Int?
+    @AppStorage("hasScannedBarcode") private var hasScanned = false
 
     var body: some View {
+        let bars = report.bars
+        let bar = scanned.flatMap { bars.indices.contains($0) ? bars[$0] : nil }
         VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Text(isCurrent ? "Pengeluaran \(report.month.monthTitle)" : report.month.monthTitle)
-                    Spacer()
-                    if !report.transactions.isEmpty {
-                        Image(systemName: "chevron.right").font(.footnote.bold()).accessibilityHidden(true)
-                    }
-                }
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Theme.fadedInk)
-                Text(Rupiah.format(report.total))
-                    .receiptTotal(size: isCurrent ? 92 : 56)
-                    .contentTransition(.numericText(value: Double(report.total)))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.4)
-            }
             if report.transactions.isEmpty {
+                title(bar)
                 BlankBarcode()
             } else {
-                SpendingBarcode(report: report, height: isCurrent ? 56 : 28)
+                NavigationLink(value: destination) { title(bar) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Lihat rekap")
+                SpendingBarcode(bars: bars, height: isCurrent ? 64 : 30, scanned: $scanned, sweep: sweep)
                 if isCurrent {
-                    FlowLayout(spacing: 6) {
-                        ForEach(report.categories) { category in
-                            HStack(spacing: 5) {
-                                Circle().fill(Theme.color(for: category.name)).frame(width: 9, height: 9)
-                                Text(category.name).font(.caption).foregroundStyle(Theme.fadedInk)
-                            }
-                            .padding(.trailing, 6)
-                        }
+                    if !hasScanned {
+                        Label("Tahan dan geser kode batang untuk memindai", systemImage: "barcode.viewfinder")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(Theme.accent)
+                            .accessibilityHidden(true)
                     }
+                    legend
                 }
             }
         }
+        .onChange(of: scanned) { old, new in
+            // Petunjuknya hilang setelah dicoba sekali, begitu jarinya diangkat.
+            if old != nil, new == nil { withAnimation { hasScanned = true } }
+        }
+    }
+
+    private func title(_ bar: MonthReport.Bar?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(bar?.title ?? (isCurrent ? "Pengeluaran \(report.month.monthTitle)" : report.month.monthTitle))
+                    .foregroundStyle(bar == nil ? Theme.fadedInk : Theme.ink)
+                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                Spacer()
+                if !report.transactions.isEmpty {
+                    Image(systemName: "chevron.right").font(.footnote.bold()).accessibilityHidden(true)
+                }
+            }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(Theme.fadedInk)
+            Text(Rupiah.format(bar?.amount ?? report.total))
+                .receiptTotal(size: isCurrent ? 92 : 56)
+                .contentTransition(.numericText(value: Double(bar?.amount ?? report.total)))
+                .animation(.snappy(duration: 0.2), value: scanned)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+        }
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var legend: some View {
+        FlowLayout(spacing: 6) {
+            ForEach(report.categories) { category in
+                HStack(spacing: 5) {
+                    Circle().fill(Theme.color(for: category.name)).frame(width: 9, height: 9)
+                    Text(category.name).font(.caption).foregroundStyle(Theme.fadedInk)
+                }
+                .padding(.trailing, 6)
+            }
+        }
         .accessibilityElement(children: .combine)
     }
 }

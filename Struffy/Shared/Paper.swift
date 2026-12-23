@@ -36,6 +36,18 @@ struct TornPaper: Shape {
     }
 }
 
+/// Lengkung halus kertas gulungan: tepinya sedikit lebih gelap dari tengahnya.
+struct PaperCurl: View {
+    var body: some View {
+        LinearGradient(stops: [
+            .init(color: Theme.slot.opacity(0.09), location: 0), .init(color: .clear, location: 0.07),
+            .init(color: .clear, location: 0.93), .init(color: Theme.slot.opacity(0.09), location: 1),
+        ], startPoint: .leading, endPoint: .trailing)
+        .padding(.bottom, 7)
+        .allowsHitTesting(false)
+    }
+}
+
 /// Garis putus-putus pemisah di struk.
 struct DashedRule: View {
     var body: some View {
@@ -52,31 +64,58 @@ struct DashedRule: View {
     }
 }
 
-/// Celah mesin struk. Kertas keluar dari tepi bawahnya, dan lampunya berkedip selama gambar dibaca.
+/// Celah mesin struk. Kertas keluar dari tepi bawahnya.
 struct PrinterSlot: View {
-    var isBusy = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     var body: some View {
         Capsule()
-            .fill(Theme.palette.slot)
+            .fill(Theme.slot.shadow(.inner(color: .black.opacity(0.6), radius: 3, y: 3)))
+            .overlay(Capsule().strokeBorder(
+                LinearGradient(colors: [.black.opacity(0.35), .white.opacity(0.35)], startPoint: .top, endPoint: .bottom)))
             .frame(height: 18)
-            .overlay(alignment: .trailing) {
-                Circle()
-                    .fill(isBusy ? Theme.highlighterLight : .white.opacity(0.7))
-                    .frame(width: 6, height: 6)
-                    .phaseAnimator(isBusy && !reduceMotion ? [1, 0.2] : [1]) { light, opacity in
-                        light.opacity(opacity)
-                    } animation: { _ in .easeInOut(duration: 0.35) }
-                    .padding(.trailing, 10)
-            }
             .accessibilityHidden(true)
     }
 }
 
-extension Theme {
-    /// Lampu mesin struk selama membaca gambar, sama di kedua mode.
-    static let highlighterLight = Color(red: 1, green: 0.84, blue: 0.35)
+/// Lampu mesin. Hijau saat siap, kuning berkedip selama gambar dibaca.
+struct PrinterLight: View {
+    var isBusy = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let color = isBusy ? Color(red: 1, green: 0.84, blue: 0.35) : Color(red: 0.45, green: 1, blue: 0.75)
+        Circle()
+            .fill(color)
+            .frame(width: 8, height: 8)
+            .shadow(color: color, radius: 5)
+            .phaseAnimator(isBusy && !reduceMotion ? [1, 0.2] : [1]) { light, opacity in
+                light.opacity(opacity)
+            } animation: { _ in .easeInOut(duration: 0.35) }
+            .accessibilityHidden(true)
+    }
+}
+
+/// Badan mesin struk yang memenuhi bagian atas layar, sampai ke belakang jam.
+struct PrinterBody: View {
+    var body: some View {
+        let shape = UnevenRoundedRectangle(bottomLeadingRadius: 30, bottomTrailingRadius: 30, style: .continuous)
+        shape
+            .fill(LinearGradient(colors: [Theme.machineLight, Theme.machine], startPoint: .topLeading, endPoint: .bottom))
+            .overlay {
+                // Pantulan cahaya miring, supaya permukaannya terbaca sebagai benda.
+                LinearGradient(stops: [
+                    .init(color: .white.opacity(0), location: 0.3), .init(color: .white.opacity(0.13), location: 0.31),
+                    .init(color: .white.opacity(0.03), location: 0.52), .init(color: .white.opacity(0), location: 0.53),
+                ], startPoint: .topLeading, endPoint: .bottomTrailing)
+                .clipShape(shape)
+            }
+            .overlay(shape.strokeBorder(
+                LinearGradient(colors: [.clear, .white.opacity(0.3)], startPoint: .center, endPoint: .bottom), lineWidth: 1))
+            .background(shape.fill(Theme.machineEdge).offset(y: 6))
+            .compositingGroup()
+            .shadow(color: Theme.slot.opacity(0.35), radius: 16, y: 10)
+            .ignoresSafeArea(edges: .top)
+            .accessibilityHidden(true)
+    }
 }
 
 /// Tombol selebar layar untuk tindakan utama.
@@ -86,9 +125,13 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
-            .foregroundStyle(Theme.palette.onButton)
+            .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Theme.palette.button, in: Capsule())
+            .background {
+                Capsule()
+                    .fill(Theme.button.gradient.shadow(.inner(color: .white.opacity(0.35), radius: 1, y: 1.5)))
+                    .shadow(color: Theme.button.opacity(configuration.isPressed ? 0.15 : 0.35), radius: 10, y: 5)
+            }
             .opacity(isEnabled ? 1 : 0.5)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
@@ -119,7 +162,7 @@ struct CounterBar<Content: View>: View {
             .padding(.top, 12)
             .padding(.bottom, 6)
             .frame(maxWidth: .infinity)
-            .background(Theme.palette.bottom.ignoresSafeArea())
+            .background(Theme.bottom.ignoresSafeArea())
     }
 }
 
@@ -127,9 +170,9 @@ struct CounterBar<Content: View>: View {
 struct CounterBackground: View {
     var body: some View {
         LinearGradient(stops: [
-            .init(color: Theme.palette.top, location: 0.14),
-            .init(color: Theme.palette.middle, location: 0.55),
-            .init(color: Theme.palette.bottom, location: 0.88),
+            .init(color: Theme.top, location: 0.14),
+            .init(color: Theme.middle, location: 0.55),
+            .init(color: Theme.bottom, location: 0.88),
         ], startPoint: .top, endPoint: .bottom)
         .ignoresSafeArea()
     }
@@ -139,14 +182,13 @@ private struct CounterScreen: ViewModifier {
     @Environment(\.self) private var environment
 
     func body(content: Content) -> some View {
-        // Skema bar dipaksa supaya teksnya kontras dengan `top`. Warnanya dikunci dulu, supaya tidak ikut berubah.
-        let top = Color(Theme.palette.top.resolve(in: environment))
-        let scheme: ColorScheme = Theme.palette.hasLightTop && environment.colorScheme == .light ? .light : .dark
+        // Bar dipaksa gelap supaya teksnya putih. Warnanya dikunci dulu, supaya tidak ikut berubah.
+        let top = Color(Theme.top.resolve(in: environment))
         content
             .background(CounterBackground())
             .toolbarBackground(top, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(scheme, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
     }
 }
 

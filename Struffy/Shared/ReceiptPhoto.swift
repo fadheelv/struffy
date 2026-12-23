@@ -19,7 +19,7 @@ struct ReceiptPhoto: View {
                                 .font(.system(size: 13, weight: .bold))
                                 .foregroundStyle(.white)
                                 .frame(width: 32, height: 32)
-                                .background(Theme.palette.slot, in: Circle())
+                                .background(Theme.slot, in: Circle())
                                 // Setengah di luar foto, supaya tidak menutupi angka di struknya.
                                 .offset(x: 12, y: -12)
                         }
@@ -33,7 +33,7 @@ struct ReceiptPhoto: View {
                 .fullScreenCover(isPresented: $isZoomed) { ZoomedPhoto(image: image) }
             } else {
                 Label("Foto tidak ditemukan", systemImage: "photo")
-                    .foregroundStyle(Theme.palette.onTop)
+                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 80)
             }
         }

@@ -17,33 +17,93 @@ struct CategoryBadge: View {
 
 /// Kode batang belanja: satu batang per transaksi, dari awal sampai akhir bulan.
 /// Lebarnya sebanding dengan nominal dan warnanya menunjukkan kategori, jadi bentuknya berbeda setiap bulan.
+/// Tahan lalu geser untuk memindai. Transaksi di bawah sinar dilaporkan lewat `scanned`.
 struct SpendingBarcode: View {
-    let report: MonthReport
+    let bars: [MonthReport.Bar]
     var height: CGFloat = 52
-    private let gap: CGFloat = 2
+    @Binding var scanned: Int?
+    /// Berubah setiap kali sinarnya perlu menyapu sekali, misalnya setelah struk selesai dicetak.
+    var sweep = 0
 
-    private var bars: [(category: String, amount: Int)] {
-        // Lebih dari 40 batang jadi terlalu tipis untuk dilihat, jadi digabung per kategori.
-        guard report.transactions.count <= 40 else { return report.categories.map { ($0.name, $0.amount) } }
-        return report.transactions.reversed().map { ($0.category, $0.spent) }
-    }
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var laserX: CGFloat?
 
     var body: some View {
-        Canvas { context, size in
-            let bars = bars
-            guard !bars.isEmpty else { return }
-            let available = size.width - gap * CGFloat(bars.count - 1)
-            let widths = bars.map { max(available * CGFloat($0.amount) / CGFloat(max(report.total, 1)), 2) }
-            let scale = available / widths.reduce(0, +)
-            var x: CGFloat = 0
-            for (bar, width) in zip(bars, widths) {
-                let rect = CGRect(x: x, y: 0, width: width * scale, height: size.height)
-                context.fill(Path(rect), with: .color(Theme.color(for: bar.category)))
-                x += width * scale + gap
+        GeometryReader { proxy in
+            let layout = BarcodeLayout(amounts: bars.map(\.amount), width: proxy.size.width, gap: 2)
+            Canvas { context, size in
+                for (index, bar) in layout.bars.enumerated() {
+                    context.opacity = scanned == nil || scanned == index ? 1 : 0.28
+                    let rect = CGRect(x: bar.lowerBound, y: 0, width: bar.upperBound - bar.lowerBound, height: size.height)
+                    context.fill(Path(rect), with: .color(Theme.color(for: bars[index].category)))
+                }
+            }
+            .overlay(alignment: .leading) {
+                if let laserX { Laser().offset(x: laserX - Laser.width / 2) }
+            }
+            .overlay {
+                HoldAndDrag { x in
+                    laserX = x.map { min(max($0, 0), proxy.size.width) }
+                    scanned = x.flatMap(layout.index)
+                }
+                .padding(.vertical, -8)
+            }
+            .onChange(of: sweep) {
+                guard !reduceMotion, laserX == nil else { return }
+                laserX = 0
+                withAnimation(.easeInOut(duration: 0.75)) {
+                    laserX = proxy.size.width
+                } completion: {
+                    if scanned == nil { laserX = nil }
+                }
             }
         }
         .frame(height: height)
+        .sensoryFeedback(.selection, trigger: scanned) { _, new in new != nil }
         .accessibilityHidden(true)
+    }
+}
+
+/// Tahan lalu geser. Melaporkan posisi x jari, lalu `nil` saat diangkat atau dibatalkan.
+/// Memakai UIKit karena gesture SwiftUI di iOS 17 menahan guliran layar yang dimulai dari atas view ini.
+private struct HoldAndDrag: UIViewRepresentable {
+    let onChange: (CGFloat?) -> Void
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        let hold = UILongPressGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.update))
+        hold.minimumPressDuration = 0.15
+        view.addGestureRecognizer(hold)
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) { context.coordinator.onChange = onChange }
+    func makeCoordinator() -> Coordinator { Coordinator(onChange: onChange) }
+
+    @MainActor final class Coordinator: NSObject {
+        var onChange: (CGFloat?) -> Void
+        init(onChange: @escaping (CGFloat?) -> Void) { self.onChange = onChange }
+
+        @objc func update(_ gesture: UILongPressGestureRecognizer) {
+            switch gesture.state {
+            case .began, .changed: onChange(gesture.location(in: gesture.view).x)
+            default: onChange(nil)
+            }
+        }
+    }
+}
+
+private struct Laser: View {
+    static let width: CGFloat = 26
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [.clear, Theme.laser.opacity(0.35), .clear], startPoint: .leading, endPoint: .trailing)
+            Capsule().fill(Theme.laser).frame(width: 2.5).shadow(color: Theme.laser, radius: 4)
+        }
+        .frame(width: Self.width)
+        .padding(.vertical, -7)
+        .allowsHitTesting(false)
     }
 }
 

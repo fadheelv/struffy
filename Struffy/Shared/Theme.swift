@@ -2,55 +2,21 @@ import ReceiptKit
 import SwiftUI
 import UIKit
 
-/// Warna latar dan tombol. Kertas, tinta, dan kategori tetap sama di semua pilihan.
-struct Palette {
-    /// Bagian atas layar, tempat judul dan celah mesin.
-    let top: Color
-    /// Teks dan ikon di atas `top`.
-    let onTop: Color
-    /// Tengah gradasi, lalu bagian bawah layar tempat tombol.
-    let middle: Color
-    let bottom: Color
-    let slot: Color
-    let button: Color
-    let onButton: Color
-    /// Tautan dan pilihan di atas kertas.
-    let accent: Color
-    /// `true` kalau `top` cukup terang untuk teks gelap di mode terang.
-    var hasLightTop = false
-
-    /// Biru cerah ke putih kebiruan.
-    static let biru = Palette(
-        top: .theme(0x2A5FEB, 0x101B3A), onTop: .theme(0xFFFFFF, 0xFFFFFF),
-        middle: .theme(0x8DB4FF, 0x0D142A), bottom: .theme(0xEDF3FF, 0x0A0F1E),
-        slot: .theme(0x173C9E, 0x04070F), button: .theme(0x1F54E6, 0x3566EA), onButton: .theme(0xFFFFFF, 0xFFFFFF),
-        accent: .theme(0x1F54E6, 0x8FB0FF))
-    /// Ungu ke merah muda lalu putih hangat, tombol hitam.
-    static let senja = Palette(
-        top: .theme(0x6B3FF0, 0x1E1240), onTop: .theme(0xFFFFFF, 0xFFFFFF),
-        middle: .theme(0xFF9CC6, 0x2A1230), bottom: .theme(0xFFF4EE, 0x120C1A),
-        slot: .theme(0x35189A, 0x07030F), button: .theme(0x15131C, 0xF4F1FA), onButton: .theme(0xFFFFFF, 0x15131C),
-        accent: .theme(0x6B3FF0, 0xBDA5FF))
-    /// Koral dengan biru tua.
-    static let koral = Palette(
-        top: .theme(0xFF6F5E, 0x3A1A1C), onTop: .theme(0x14233C, 0xFFFFFF),
-        middle: .theme(0xFFC4B8, 0x1F1520), bottom: .theme(0xFFF3F0, 0x10131C),
-        slot: .theme(0x14233C, 0x05070C), button: .theme(0x14233C, 0xFF8273), onButton: .theme(0xFFFFFF, 0x14233C),
-        accent: .theme(0xC23A2B, 0xFF9B8E), hasLightTop: true)
-}
-
 enum Theme {
-    static let palette: Palette = {
-        #if DEBUG
-        // `-warna senja` atau `-warna koral` untuk membandingkan pilihan di layar yang sama.
-        switch UserDefaults.standard.string(forKey: "warna") {
-        case "senja": return .senja
-        case "koral": return .koral
-        default: break
-        }
-        #endif
-        return .biru
-    }()
+    /// Latar layar dari atas ke bawah.
+    static let top = Color.theme(0x2A5FEB, 0x101B3A)
+    static let middle = Color.theme(0x8DB4FF, 0x0D142A)
+    static let bottom = Color.theme(0xEDF3FF, 0x0A0F1E)
+    /// Badan mesin struk: sisi yang kena cahaya, badannya, dan bibir bawahnya.
+    static let machineLight = Color.theme(0x4B80FF, 0x2A3F7C)
+    static let machine = Color.theme(0x1D4FDD, 0x17244C)
+    static let machineEdge = Color.theme(0x1238A8, 0x0B1229)
+    static let slot = Color.theme(0x0B1F5C, 0x03050B)
+    static let button = Color.theme(0x1F54E6, 0x3566EA)
+    /// Tautan dan pilihan di atas kertas.
+    static let accent = Color.theme(0x1F54E6, 0x8FB0FF)
+    /// Sinar pemindai, sama di kedua mode.
+    static let laser = Color.theme(0xFF2D46, 0xFF4D62)
 
     static let paper = Color.theme(0xFFFFFF, 0x1B2338)
     /// Belum tercatat, masih perlu dicek.
@@ -135,6 +101,7 @@ extension Date {
         return formatter
     }
     private static let day = style("EEEE, d MMMM")
+    private static let date = style("d MMMM")
     private static let month = style("MMMM yyyy")
 
     /// "Hari ini", "Kemarin", atau "Selasa, 22 Desember". Tahunnya sudah tertulis di kepala struk bulannya.
@@ -144,6 +111,8 @@ extension Date {
         if calendar.isDateInYesterday(self) { return "Kemarin" }
         return Self.day.string(from: self)
     }
+    /// "22 Desember"
+    var dateTitle: String { Self.date.string(from: self) }
     /// "Desember 2026"
     var monthTitle: String { Self.month.string(from: self) }
 }

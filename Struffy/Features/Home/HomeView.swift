@@ -19,36 +19,41 @@ struct HomeView: View {
     @State private var unprinted: CGFloat = 420
     @State private var hasPrinted = false
     @State private var printedLines = 0
+    /// Setiap struk selesai tercetak, sinar pemindai menyapu kode batangnya sekali.
+    @State private var sweeps = 0
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(spacing: 28) {
-                    ForEach(MonthReport.history(transactions)) { report in
-                        slip(report, isCurrent: Calendar.jakarta.isDate(report.month, equalTo: .now, toGranularity: .month))
+            VStack(spacing: 0) {
+                printerPanel.zIndex(1)
+                // Area gulirnya mulai tepat di celah, jadi kertasnya terpotong di sana dan tampak masuk ke mesin.
+                ScrollView {
+                    VStack(spacing: 28) {
+                        ForEach(MonthReport.history(transactions)) { report in
+                            slip(report, isCurrent: Calendar.jakarta.isDate(report.month, equalTo: .now, toGranularity: .month))
+                        }
                     }
+                    .padding(.horizontal, 26)
+                    .padding(.bottom, 28)
+                    .offset(y: -unprinted)
                 }
-                .padding(.horizontal, 26)
-                .padding(.bottom, 28)
-                .offset(y: -unprinted)
-            }
-            .scrollIndicators(.hidden)
-            .safeAreaInset(edge: .top, spacing: -9) {
-                // Kertas keluar dari tengah celah, dan masuk lagi ke situ saat digulir.
-                PrinterSlot(isBusy: model.isReading)
-                    .padding(.horizontal, 14)
-                    .background(alignment: .top) { Theme.palette.top.frame(height: 9) }
+                .scrollIndicators(.hidden)
+                .overlay(alignment: .top) {
+                    // Bayangan bibir celah di atas kertas yang keluar.
+                    LinearGradient(colors: [Theme.slot.opacity(0.4), .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 16)
+                        .padding(.horizontal, 26)
+                        .allowsHitTesting(false)
+                }
+                .background(alignment: .top) {
+                    PrinterBody().frame(height: 200).padding(.top, 26 - 200)
+                    PrinterSlot().padding(.horizontal, 16).offset(y: -9)
+                }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
-            .counterScreen()
+            .background(CounterBackground())
             .navigationTitle("Struffy")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink(value: Route.summary(.now)) { Label("Rekap", systemImage: "chart.bar.fill") }
-                        .tint(Theme.palette.onTop)
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .detail(let transaction): DetailView(transaction: transaction, model: model)
@@ -95,18 +100,37 @@ struct HomeView: View {
         }
     }
 
+    /// Bagian depan mesin: nama aplikasi, lampu status, dan tombol Rekap.
+    private var printerPanel: some View {
+        HStack(spacing: 10) {
+            Text("Struffy")
+                .font(.system(size: 34, weight: .heavy).width(.compressed))
+                .foregroundStyle(.white)
+                .accessibilityAddTraits(.isHeader)
+            PrinterLight(isBusy: model.isReading)
+            Spacer()
+            NavigationLink(value: Route.summary(.now)) {
+                Label("Rekap", systemImage: "chart.bar.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
+                    .background(Theme.machineEdge.opacity(0.55), in: Capsule())
+                    .overlay(Capsule().strokeBorder(.white.opacity(0.18)))
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, 24)
+        .padding(.top, 6)
+        .padding(.bottom, 24)
+    }
+
     private func slip(_ report: MonthReport, isCurrent: Bool) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            if report.transactions.isEmpty {
-                MonthHeader(report: report, isCurrent: isCurrent)
-                if transactions.isEmpty { FirstSteps() }
-            } else {
-                NavigationLink(value: Route.summary(report.month)) { MonthHeader(report: report, isCurrent: isCurrent) }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Lihat rekap")
-                ForEach(report.days, id: \.date) { day in
-                    DaySection(date: day.date, transactions: day.transactions) { Route.detail($0) }
-                }
+            MonthHeader(report: report, isCurrent: isCurrent, destination: Route.summary(report.month), sweep: isCurrent ? sweeps : 0)
+            if transactions.isEmpty { FirstSteps() }
+            ForEach(report.days, id: \.date) { day in
+                DaySection(date: day.date, transactions: day.transactions) { Route.detail($0) }
             }
         }
         .padding(.horizontal, 20)
@@ -118,7 +142,8 @@ struct HomeView: View {
             // Struk teratas masih tersambung ke gulungan di dalam mesin, jadi kertasnya dipanjangkan ke atas.
             TornPaper(edges: isCurrent ? .bottom : [.top, .bottom])
                 .fill(Theme.paper)
-                .shadow(color: Theme.palette.slot.opacity(0.16), radius: 14, y: 6)
+                .overlay { PaperCurl() }
+                .shadow(color: Theme.slot.opacity(0.16), radius: 14, y: 6)
                 .padding(.top, isCurrent ? -600 : 0)
         }
     }
@@ -137,6 +162,7 @@ struct HomeView: View {
             if haptics { printedLines += 1 }
         }
         unprinted = 0
+        if !Task.isCancelled { sweeps += 1 }
     }
 
     private var showsCamera: Bool {
