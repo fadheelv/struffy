@@ -1,5 +1,7 @@
 # Struffy
 
+Dibuat oleh Fadhil Al Fariz: **[fadhilalfariz.com](https://fadhilalfariz.com)**
+
 Foto struk kertas atau bagikan screenshot bukti bayar, dan Struffy mencatatnya sebagai pengeluaran. Semua dibaca di iPhone, tanpa server.
 
 <img src="docs/media/demo.gif" width="300" alt="Demo: pilih total yang benar, isi tanggal, simpan, lalu buka Rekap sampai kalendernya">
